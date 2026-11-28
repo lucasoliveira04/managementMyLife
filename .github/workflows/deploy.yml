@@ -1,10 +1,9 @@
 name: Deploy
 
-# CD: publica a versao web (Firebase Hosting) e gera o build mobile (EAS).
+# CD manual: publica a versao web (Firebase Hosting) e gera o build mobile (EAS).
+# Rode em Actions > Deploy > Run workflow (escolha a branch master).
 # O workflow "Release" so roda quando este termina com sucesso (web E mobile).
 on:
-  push:
-    branches: [master]
   workflow_dispatch:
 
 concurrency:
