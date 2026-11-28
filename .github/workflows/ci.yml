@@ -1,0 +1,97 @@
+name: CI
+
+# Em todo Pull Request para master/main: tipos + testes e validacao de que o deploy vai funcionar.
+# Nao publica nada: o deploy e sempre manual (workflow "Deploy").
+on:
+  pull_request:
+    branches: [master, main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  NODE_VERSION: '22'
+
+jobs:
+  qualidade:
+    name: Tipos e testes
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - name: Checar tipos
+        run: npm run typecheck
+      - name: Testes
+        run: npm test -- --ci
+
+  validar-web:
+    name: Validar deploy web
+    # Secrets nao existem em PRs de forks.
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      EXPO_PUBLIC_FIREBASE_API_KEY: ${{ secrets.EXPO_PUBLIC_FIREBASE_API_KEY }}
+      EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN: ${{ secrets.EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN }}
+      EXPO_PUBLIC_FIREBASE_PROJECT_ID: ${{ secrets.EXPO_PUBLIC_FIREBASE_PROJECT_ID }}
+      EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET: ${{ secrets.EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET }}
+      EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID: ${{ secrets.EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID }}
+      EXPO_PUBLIC_FIREBASE_APP_ID: ${{ secrets.EXPO_PUBLIC_FIREBASE_APP_ID }}
+      EXPO_PUBLIC_LOGIN_EMAIL: ${{ secrets.EXPO_PUBLIC_LOGIN_EMAIL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+
+      - name: Build web
+        run: npx expo export --platform web
+
+      - name: Conferir o build
+        run: test -f dist/index.html
+
+      # Confirma que a conta de servico do deploy funciona e enxerga o site, sem publicar nada.
+      - name: Validar acesso ao Firebase Hosting
+        env:
+          FIREBASE_SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_MINHAVIDA_12303 }}
+        run: |
+          printf '%s' "$FIREBASE_SA" > "$RUNNER_TEMP/firebase-sa.json"
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/firebase-sa.json"
+          npx firebase hosting:sites:get "$EXPO_PUBLIC_FIREBASE_PROJECT_ID" --project "$EXPO_PUBLIC_FIREBASE_PROJECT_ID"
+          rm -f "$RUNNER_TEMP/firebase-sa.json"
+
+  validar-mobile:
+    name: Validar deploy mobile
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+      - run: npm ci
+
+      # O bundle Android falha se algum modulo nativo/import estiver quebrado.
+      - name: Bundle Android
+        run: npx expo export --platform android
+
+      # Valida o EXPO_TOKEN, o projectId, o eas.json e o perfil production, sem gastar um build.
+      - name: Validar configuracao do EAS
+        run: eas config --platform android --profile production --non-interactive
