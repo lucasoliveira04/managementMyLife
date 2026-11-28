@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import SeletorMes from '../components/SeletorMes';
 import TelaBase from '../components/TelaBase';
 import GastoModal, { type DadosGasto } from '../components/GastoModal';
 import { Barra, Botao, Campo, Card, Linha } from '../components/ui';
@@ -8,7 +9,7 @@ import * as fs from '../services/firestore';
 import type { Fonte, Lancamento } from '../types';
 import { resumoDoMes } from '../utils/calc';
 import { formatBRL, formatPct, parseBRL } from '../utils/money';
-import { deslocarMes, mesAtual, rotuloMes } from '../utils/mes';
+import { deslocarMes, rotuloMes } from '../utils/mes';
 import { cores } from '../theme';
 
 // Aba mensal da planilha (ex.: "Nov.2026"): resumo, saldo por origem e gastos do mes.
@@ -195,22 +196,6 @@ export default function MesScreen({ mes, setMes }: Props) {
   );
 }
 
-function SeletorMes({ mes, onMudar }: { mes: string; onMudar: (m: string) => void }) {
-  return (
-    <View style={s.seletor}>
-      <Pressable onPress={() => onMudar(deslocarMes(mes, -1))} hitSlop={10} accessibilityLabel="Mês anterior">
-        <Ionicons name="chevron-back" size={26} color={cores.primaria} />
-      </Pressable>
-      <Pressable onPress={() => onMudar(mesAtual())} accessibilityLabel="Voltar para o mês atual">
-        <Text style={s.seletorTexto}>{rotuloMes(mes)}</Text>
-      </Pressable>
-      <Pressable onPress={() => onMudar(deslocarMes(mes, 1))} hitSlop={10} accessibilityLabel="Próximo mês">
-        <Ionicons name="chevron-forward" size={26} color={cores.primaria} />
-      </Pressable>
-    </View>
-  );
-}
-
 function Tag({ texto, icone }: { texto: string; icone: React.ComponentProps<typeof Ionicons>['name'] }) {
   return (
     <View style={s.tag}>
@@ -260,13 +245,6 @@ function PrimeiraFonte() {
 }
 
 const s = StyleSheet.create({
-  seletor: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: 16,
-  },
-  seletorTexto: { fontSize: 20, fontWeight: '800', color: cores.texto },
   erro: { color: cores.ruim, marginBottom: 12, fontSize: 14 },
   aviso: { color: cores.suave, fontSize: 13, textAlign: 'center', marginTop: 4 },
   carregando: { color: cores.suave, textAlign: 'center', marginTop: 24 },

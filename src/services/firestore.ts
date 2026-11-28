@@ -6,6 +6,7 @@ import {
   getDocs,
   onSnapshot,
   query,
+  setDoc,
   updateDoc,
   where,
   writeBatch,
@@ -13,7 +14,7 @@ import {
   type Unsubscribe,
 } from 'firebase/firestore';
 import { auth, db } from '../config/firebase';
-import type { Centavos, Fonte, Lancamento, ReservaManual } from '../types';
+import type { Centavos, Essencial, Fonte, Lancamento, ReservaManual } from '../types';
 
 function uid(): string {
   const u = auth.currentUser?.uid;
@@ -44,6 +45,11 @@ export const ouvirFontes = (cb: (f: Fonte[]) => void, onErro?: Erro) =>
   ouvir<Fonte>('fontes', cb, onErro);
 
 export const adicionarFonte = (f: Omit<Fonte, 'id'>) => addDoc(col('fontes'), f);
+
+export const atualizarFonte = (id: string, f: Partial<Omit<Fonte, 'id'>>) =>
+  updateDoc(ref('fontes', id), f);
+
+export const removerFonte = (id: string) => deleteDoc(ref('fontes', id));
 
 // ---- Lancamentos de gastos do mes ----
 export const ouvirLancamentos = (mes: string, cb: (l: Lancamento[]) => void, onErro?: Erro) =>
@@ -103,3 +109,30 @@ export const ouvirReceitasMes = (
 // ---- Reserva: aportes/retiradas manuais ----
 export const ouvirReservaManual = (cb: (r: ReservaManual[]) => void, onErro?: Erro) =>
   ouvir<ReservaManual>('reservaManual', cb, onErro);
+
+export const adicionarReservaManual = (r: Omit<ReservaManual, 'id'>) =>
+  addDoc(col('reservaManual'), r);
+
+export const removerReservaManual = (id: string) => deleteDoc(ref('reservaManual', id));
+
+// ---- Reserva: gastos essenciais mensais ----
+export const ouvirEssenciais = (cb: (e: Essencial[]) => void, onErro?: Erro) =>
+  ouvir<Essencial>('essenciais', cb, onErro);
+
+export const adicionarEssencial = (e: Omit<Essencial, 'id'>) => addDoc(col('essenciais'), e);
+
+export const atualizarEssencial = (id: string, e: Partial<Omit<Essencial, 'id'>>) =>
+  updateDoc(ref('essenciais', id), e);
+
+export const removerEssencial = (id: string) => deleteDoc(ref('essenciais', id));
+
+// ---- Configuracoes (meta de cobertura da reserva, em meses) ----
+export const ouvirConfig = (cb: (c: { metaReservaMeses: number }) => void, onErro?: Erro) =>
+  onSnapshot(
+    ref('settings', 'geral'),
+    (s) => cb({ metaReservaMeses: (s.data()?.metaReservaMeses as number) ?? 6 }),
+    onErro,
+  );
+
+export const salvarMetaReserva = (metaReservaMeses: number) =>
+  setDoc(ref('settings', 'geral'), { metaReservaMeses }, { merge: true });

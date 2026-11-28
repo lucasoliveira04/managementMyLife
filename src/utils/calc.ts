@@ -1,4 +1,4 @@
-import type { Centavos, Fonte, Lancamento, ReservaManual } from '../types';
+import type { Centavos, Essencial, Fonte, Lancamento, ReservaManual } from '../types';
 
 export interface SaldoFonte {
   fonte: Fonte;
@@ -97,4 +97,66 @@ export function totalGuardado(lancamentos: Lancamento[], manuais: ReservaManual[
     lancamentos.filter((l) => l.reserva).reduce((s, l) => s + l.valor, 0) +
     manuais.reduce((s, m) => s + m.valor, 0)
   );
+}
+
+export interface ResumoReserva {
+  totalGuardado: Centavos;
+  essencialMensal: Centavos;
+  metaMeses: number;
+  coberturaMeses: number | null; // null sem gastos essenciais
+  coberturaDias: number | null;
+  metaValor: Centavos;
+  falta: Centavos;
+  progresso: number; // 0..1
+}
+
+/** Aba "Reserva de Emergencia": cobertura em meses/dias, meta em R$ e progresso. */
+export function resumoReserva(
+  lancamentos: Lancamento[],
+  manuais: ReservaManual[],
+  essenciais: Essencial[],
+  metaMeses: number,
+): ResumoReserva {
+  const guardado = totalGuardado(lancamentos, manuais);
+  const essencialMensal = essenciais.reduce((s, e) => s + e.valorMensal, 0);
+  const metaValor = essencialMensal * metaMeses;
+  return {
+    totalGuardado: guardado,
+    essencialMensal,
+    metaMeses,
+    coberturaMeses: essencialMensal > 0 ? guardado / essencialMensal : null,
+    coberturaDias: essencialMensal > 0 ? (guardado / essencialMensal) * 30 : null,
+    metaValor,
+    falta: Math.max(metaValor - guardado, 0),
+    progresso: metaValor > 0 ? Math.min(Math.max(guardado / metaValor, 0), 1) : 0,
+  };
+}
+
+export interface AporteMes {
+  mes: string;
+  automatico: Centavos; // gastos marcados como reserva no mes
+  manual: Centavos; // aportes (+) e retiradas (-) manuais
+  total: Centavos;
+  acumulado: Centavos;
+}
+
+/** "Aportes por mes" da planilha, do mais antigo ao mais novo, com o acumulado. */
+export function aportesPorMes(lancamentos: Lancamento[], manuais: ReservaManual[]): AporteMes[] {
+  const meses = new Map<string, { automatico: Centavos; manual: Centavos }>();
+  const no = (mes: string) => {
+    if (!meses.has(mes)) meses.set(mes, { automatico: 0, manual: 0 });
+    return meses.get(mes)!;
+  };
+  for (const l of lancamentos) if (l.reserva) no(l.mes).automatico += l.valor;
+  for (const m of manuais) no(m.mes).manual += m.valor;
+
+  let acumulado = 0;
+  return [...meses.keys()]
+    .sort()
+    .map((mes) => {
+      const { automatico, manual } = meses.get(mes)!;
+      const total = automatico + manual;
+      acumulado += total;
+      return { mes, automatico, manual, total, acumulado };
+    });
 }
