@@ -1,5 +1,8 @@
 import { initializeApp, getApps, getApp } from 'firebase/app';
+import { initializeAuth, getAuth, getReactNativePersistence } from 'firebase/auth';
 import { getFirestore } from 'firebase/firestore';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { Platform } from 'react-native';
 
 const firebaseConfig = {
   apiKey: process.env.EXPO_PUBLIC_FIREBASE_API_KEY,
@@ -10,5 +13,13 @@ const firebaseConfig = {
   appId: process.env.EXPO_PUBLIC_FIREBASE_APP_ID,
 };
 
-export const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
+const isNew = getApps().length === 0;
+export const app = isNew ? initializeApp(firebaseConfig) : getApp();
+
+// No celular a sessao fica salva no AsyncStorage; na web usa o padrao do SDK.
+export const auth =
+  isNew && Platform.OS !== 'web'
+    ? initializeAuth(app, { persistence: getReactNativePersistence(AsyncStorage) })
+    : getAuth(app);
+
 export const db = getFirestore(app);
