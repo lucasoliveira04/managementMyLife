@@ -12,7 +12,7 @@ Fluxo, sempre a partir da branch `master` (a `develop` e a de integracao: abra P
 
 | Secret | De onde vem |
 |---|---|
-| `FIREBASE_SERVICE_ACCOUNT` | JSON da conta de servico (veja abaixo) |
+| `FIREBASE_SERVICE_ACCOUNT_MINHAVIDA_12303` | JSON da conta de servico (criado por `firebase init hosting:github`) |
 | `EXPO_TOKEN` | expo.dev > Account settings > Access tokens |
 | `EXPO_PUBLIC_FIREBASE_API_KEY` | mesmos valores do `.env` local |
 | `EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN` | idem |
@@ -26,14 +26,9 @@ Fluxo, sempre a partir da branch `master` (a `develop` e a de integracao: abra P
 
 ### Conta de servico do Firebase
 
-Mais simples, com o Firebase CLI logado, na pasta do projeto:
-
-```bash
-npx firebase init hosting:github
-```
-
-Ele cria a conta de servico e grava o secret `FIREBASE_SERVICE_ACCOUNT_...` no GitHub.
-Se usar esse nome, ajuste `firebaseServiceAccount` em `deploy.yml`.
+Criada com `npx firebase init hosting:github` (responda **No** para build script e para deploy no merge,
+pois o `deploy.yml` ja faz isso). O comando tambem gera `firebase-hosting-merge.yml` e
+`firebase-hosting-pull-request.yml`; apague os dois, o `deploy.yml` substitui.
 
 ## Build mobile (primeira vez)
 
