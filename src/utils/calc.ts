@@ -1,4 +1,4 @@
-import type { Centavos, Fonte, Lancamento } from '../types';
+import type { Centavos, Fonte, Lancamento, ReservaManual } from '../types';
 
 export interface SaldoFonte {
   fonte: Fonte;
@@ -88,7 +88,13 @@ export function ultimosLancamentos(lancamentos: Lancamento[], qtd: number): Lanc
     .slice(0, qtd);
 }
 
-/** Total ja guardado na reserva (gastos marcados como reserva, em todos os meses). */
-export function totalGuardado(lancamentos: Lancamento[]): Centavos {
-  return lancamentos.filter((l) => l.reserva).reduce((s, l) => s + l.valor, 0);
+/**
+ * Total ja guardado na reserva: gastos marcados como reserva (todos os meses)
+ * + aportes manuais (negativos = retiradas).
+ */
+export function totalGuardado(lancamentos: Lancamento[], manuais: ReservaManual[] = []): Centavos {
+  return (
+    lancamentos.filter((l) => l.reserva).reduce((s, l) => s + l.valor, 0) +
+    manuais.reduce((s, m) => s + m.valor, 0)
+  );
 }

@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import TelaBase from '../components/TelaBase';
 import { Barra, Card, Linha } from '../components/ui';
 import * as fs from '../services/firestore';
-import type { Fonte, Lancamento } from '../types';
+import type { Fonte, Lancamento, ReservaManual } from '../types';
 import { resumosPorMes, totalGuardado, ultimosLancamentos } from '../utils/calc';
 import { formatBRL, formatPct } from '../utils/money';
 import { mesAtual, rotuloMes } from '../utils/mes';
@@ -41,15 +41,18 @@ function dataPorExtenso(): string {
 export default function InicioScreen({ onAbrirMes }: Props) {
   const [fontes, setFontes] = useState<Fonte[] | null>(null);
   const [lancs, setLancs] = useState<Lancamento[] | null>(null);
+  const [manuais, setManuais] = useState<ReservaManual[]>([]);
   const [erro, setErro] = useState('');
 
   useEffect(() => {
     const falha = () => setErro('Não foi possível carregar os dados. Verifique a conexão.');
     const a = fs.ouvirFontes(setFontes, falha);
     const b = fs.ouvirTodosLancamentos(setLancs, falha);
+    const c = fs.ouvirReservaManual(setManuais, falha);
     return () => {
       a();
       b();
+      c();
     };
   }, []);
 
@@ -59,7 +62,7 @@ export default function InicioScreen({ onAbrirMes }: Props) {
     [fontes, lancs],
   );
   const recentes = useMemo(() => ultimosLancamentos(lancs ?? [], 5), [lancs]);
-  const guardado = useMemo(() => totalGuardado(lancs ?? []), [lancs]);
+  const guardado = useMemo(() => totalGuardado(lancs ?? [], manuais), [lancs, manuais]);
   const gastoTotal = useMemo(() => (lancs ?? []).reduce((s, l) => s + l.valor, 0), [lancs]);
   const nomeFonte = (id: string) => fontes?.find((f) => f.id === id)?.nome ?? '—';
   const vazio = !carregando && (fontes?.length ?? 0) === 0 && (lancs?.length ?? 0) === 0;

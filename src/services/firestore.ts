@@ -13,7 +13,7 @@ import {
   type Unsubscribe,
 } from 'firebase/firestore';
 import { auth, db } from '../config/firebase';
-import type { Centavos, Fonte, Lancamento } from '../types';
+import type { Centavos, Fonte, Lancamento, ReservaManual } from '../types';
 
 function uid(): string {
   const u = auth.currentUser?.uid;
@@ -99,3 +99,7 @@ export const ouvirReceitasMes = (
     (s) => cb((s.data()?.receitas as Record<string, Centavos>) ?? {}),
     onErro,
   );
+
+// ---- Reserva: aportes/retiradas manuais ----
+export const ouvirReservaManual = (cb: (r: ReservaManual[]) => void, onErro?: Erro) =>
+  ouvir<ReservaManual>('reservaManual', cb, onErro);
