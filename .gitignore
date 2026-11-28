@@ -50,3 +50,6 @@ serviceAccount*.json
 *.xlsx
 *.xls
 .claude/settings.local.json
+
+# cache do firebase-tools
+.firebase/
