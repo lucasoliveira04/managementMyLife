@@ -12,8 +12,12 @@ import { deslocarMes, mesAtual, rotuloMes } from '../utils/mes';
 import { cores } from '../theme';
 
 // Aba mensal da planilha (ex.: "Nov.2026"): resumo, saldo por origem e gastos do mes.
-export default function MesScreen() {
-  const [mes, setMes] = useState(mesAtual());
+interface Props {
+  mes: string;
+  setMes: (mes: string) => void;
+}
+
+export default function MesScreen({ mes, setMes }: Props) {
   const [fontes, setFontes] = useState<Fonte[] | null>(null);
   const [lancs, setLancs] = useState<Lancamento[] | null>(null);
   const [receitas, setReceitas] = useState<Record<string, number>>({});

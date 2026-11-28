@@ -49,6 +49,10 @@ export const adicionarFonte = (f: Omit<Fonte, 'id'>) => addDoc(col('fontes'), f)
 export const ouvirLancamentos = (mes: string, cb: (l: Lancamento[]) => void, onErro?: Erro) =>
   ouvir<Lancamento>('lancamentos', cb, onErro, mes);
 
+/** Todos os lancamentos, de todos os meses (usado na tela Inicio). */
+export const ouvirTodosLancamentos = (cb: (l: Lancamento[]) => void, onErro?: Erro) =>
+  ouvir<Lancamento>('lancamentos', cb, onErro);
+
 export const adicionarLancamento = (l: Omit<Lancamento, 'id'>) => addDoc(col('lancamentos'), l);
 
 export const atualizarLancamento = (id: string, l: Partial<Omit<Lancamento, 'id'>>) =>
