@@ -1,24 +1,20 @@
-import React from 'react';
-import { ActivityIndicator, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
-import { useAuth } from './src/hooks/useAuth';
-import LoginScreen from './src/screens/LoginScreen';
-import AppNavigator from './src/navigation/AppNavigator';
+import { StyleSheet, Text, View } from 'react-native';
 
 export default function App() {
-  const { user, carregando } = useAuth();
   return (
-    <>
-      <StatusBar style="dark" />
-      {carregando ? (
-        <View style={{ flex: 1, justifyContent: 'center' }}>
-          <ActivityIndicator />
-        </View>
-      ) : user ? (
-        <AppNavigator />
-      ) : (
-        <LoginScreen />
-      )}
-    </>
+    <View style={styles.container}>
+      <Text>Open up App.tsx to start working on your app!</Text>
+      <StatusBar style="auto" />
+    </View>
   );
 }
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: '#fff',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+});
