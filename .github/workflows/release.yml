@@ -1,0 +1,39 @@
+name: Release
+
+# Roda somente depois que o workflow "Deploy" terminar com SUCESSO.
+on:
+  workflow_run:
+    workflows: [Deploy]
+    types: [completed]
+    branches: [master]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Criar release no GitHub
+    if: github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          fetch-depth: 0
+
+      - name: Definir versao
+        id: versao
+        run: |
+          VERSAO=$(node -p "require('./package.json').version")
+          echo "tag=v${VERSAO}-build.${{ github.event.workflow_run.run_number }}" >> "$GITHUB_OUTPUT"
+
+      - name: Criar release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "${{ steps.versao.outputs.tag }}" \
+            --target "${{ github.event.workflow_run.head_sha }}" \
+            --title "minhaVida ${{ steps.versao.outputs.tag }}" \
+            --generate-notes \
+            --latest
