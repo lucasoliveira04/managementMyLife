@@ -1,11 +1,15 @@
 # Deploy (CD) e release
 
-Fluxo, sempre a partir da branch `master` (a `develop` e a de integracao: abra PR `develop` -> `master`):
+Fluxo (`develop` e a branch de integracao; `master` e a de producao):
 
-1. **Deploy** (`.github/workflows/deploy.yml`), no push em `master` ou manualmente:
+1. **CI** (`.github/workflows/ci.yml`): roda em todo Pull Request para `master`/`main`. Nao publica nada.
+   - `qualidade`: checa tipos (`npm run typecheck`) e roda os testes (`npm test`).
+   - `validar-web`: gera o build web e confirma que a conta de servico do Firebase enxerga o site.
+   - `validar-mobile`: gera o bundle Android e roda `eas config` (valida `EXPO_TOKEN`, `projectId` e o perfil).
+2. **Deploy** (`.github/workflows/deploy.yml`): **somente manual** (Actions > Deploy > Run workflow, na `master`).
    - `web`: checa tipos, gera `expo export --platform web` e publica no Firebase Hosting.
    - `mobile`: checa tipos e roda `eas build --platform android --profile production` (APK).
-2. **Release** (`.github/workflows/release.yml`): roda **somente se o Deploy terminar com sucesso**
+3. **Release** (`.github/workflows/release.yml`): roda **somente se o Deploy terminar com sucesso**
    (web e mobile) e cria a release `v<versao>-build.<n>` com as notas geradas automaticamente.
 
 ## Secrets do repositorio (Settings > Secrets and variables > Actions)
