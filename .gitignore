@@ -53,3 +53,8 @@ serviceAccount*.json
 
 # cache do firebase-tools
 .firebase/
+
+# skills locais do agente (symlinks quebram o upload do EAS no Windows)
+.agents/
+.claude/skills/
+skills-lock.json
