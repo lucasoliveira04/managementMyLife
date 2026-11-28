@@ -74,4 +74,21 @@ jobs:
       # As variaveis EXPO_PUBLIC_* do build mobile vem do EAS (eas env:create),
       # pois o build roda nos servidores da Expo, nao neste runner.
       - name: Build Android (aguarda terminar)
-        run: eas build --platform android --profile production --non-interactive
+        run: eas build --platform android --profile production --non-interactive --json > "$RUNNER_TEMP/build.json"
+
+      # O APK fica hospedado no EAS (link que expira). Baixa aqui para o Release anexar
+      # o arquivo na release do GitHub.
+      - name: Baixar o APK
+        run: |
+          URL=$(jq -r '.[0].artifacts.buildUrl // .[0].artifacts.applicationArchiveUrl // empty' "$RUNNER_TEMP/build.json")
+          test -n "$URL" || { echo "URL do APK nao encontrada"; cat "$RUNNER_TEMP/build.json"; exit 1; }
+          curl -fsSL "$URL" -o minhavida.apk
+          ls -l minhavida.apk
+
+      - name: Guardar o APK para o Release
+        uses: actions/upload-artifact@v4
+        with:
+          name: apk
+          path: minhavida.apk
+          if-no-files-found: error
+          retention-days: 3

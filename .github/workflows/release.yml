@@ -9,6 +9,7 @@ on:
 
 permissions:
   contents: write
+  actions: read
 
 jobs:
   release:
@@ -28,12 +29,17 @@ jobs:
           VERSAO=$(node -p "require('./package.json').version")
           echo "tag=v${VERSAO}-build.${{ github.event.workflow_run.run_number }}" >> "$GITHUB_OUTPUT"
 
-      - name: Criar release
+      - name: Baixar o APK do Deploy
+        uses: actions/download-artifact@v4
+        with:
+          name: apk
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Criar release com o APK
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.versao.outputs.tag }}
         run: |
-          gh release create "${{ steps.versao.outputs.tag }}" \
-            --target "${{ github.event.workflow_run.head_sha }}" \
-            --title "minhaVida ${{ steps.versao.outputs.tag }}" \
-            --generate-notes \
-            --latest
+          mv minhavida.apk "minhaVida-${TAG}.apk"
+          gh release create "$TAG" "minhaVida-${TAG}.apk"             --target "${{ github.event.workflow_run.head_sha }}"             --title "minhaVida ${TAG}"             --generate-notes             --latest
