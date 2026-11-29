@@ -41,6 +41,12 @@
         "projectId": "278effbd-b9b4-4095-a35d-41976a8af810"
       }
     },
-    "owner": "lucascampos004s-team"
+    "owner": "lucascampos004s-team",
+    "runtimeVersion": {
+      "policy": "fingerprint"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/278effbd-b9b4-4095-a35d-41976a8af810"
+    }
   }
 }

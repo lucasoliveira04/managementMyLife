@@ -12,6 +12,20 @@ Fluxo (`develop` e a branch de integracao; `master` e a de producao):
 3. **Release** (`.github/workflows/release.yml`): roda **somente se o Deploy terminar com sucesso**
    (web e mobile) e cria a release `v<versao>-build.<n>` com as notas geradas automaticamente.
 
+## Atualizar o app sem trocar o APK (EAS Update)
+
+O app instalado procura atualizacoes sozinho ao abrir, baixa o codigo novo e aplica na abertura
+seguinte. Em Configuracoes ha o botao **Verificar atualizacoes** para forcar na hora.
+
+- **Publicar uma atualizacao** (segundos, nao gasta build): Actions > **Update** > Run workflow, na `master`.
+  Roda `eas update --channel production`. Serve para mudancas de JavaScript e assets (telas, logica, textos).
+- **Gerar um APK novo** (workflow **Deploy**): so quando mudar algo **nativo** (biblioteca com codigo nativo,
+  permissoes, plugins do `app.json`, icone, id do app, versao do SDK). A `runtimeVersion` usa a politica
+  `fingerprint`: uma atualizacao so chega a builds com o mesmo codigo nativo, entao nunca quebra um APK antigo.
+- Primeira vez: instale **uma vez** um APK gerado depois desta configuracao (ele ja traz o `expo-updates`).
+  Dai em diante, so atualizacoes, enquanto o codigo nativo nao mudar.
+- No Expo Go e na web nao ha atualizacao OTA (o card em Configuracoes avisa).
+
 ## Secrets do repositorio (Settings > Secrets and variables > Actions)
 
 | Secret | De onde vem |
