@@ -1,6 +1,6 @@
 import { initializeApp, getApps, getApp } from 'firebase/app';
 import { initializeAuth, getAuth, getReactNativePersistence } from 'firebase/auth';
-import { getFirestore } from 'firebase/firestore';
+import { getFirestore, initializeFirestore } from 'firebase/firestore';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Platform } from 'react-native';
 
@@ -23,4 +23,9 @@ export const auth =
     ? initializeAuth(app, { persistence: getReactNativePersistence(AsyncStorage) })
     : getAuth(app);
 
-export const db = getFirestore(app);
+// No celular (React Native) o streaming padrao do Firestore costuma nao conectar: o app abre, mas
+// as listas voltam vazias do cache, sem erro. Long polling forcado resolve. Na web nao precisa.
+export const db =
+  isNew && Platform.OS !== 'web'
+    ? initializeFirestore(app, { experimentalForceLongPolling: true })
+    : getFirestore(app);

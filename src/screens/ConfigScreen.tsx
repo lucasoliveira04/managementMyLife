@@ -3,6 +3,7 @@ import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import * as Updates from 'expo-updates';
 import TelaBase from '../components/TelaBase';
 import { Botao, Card, Linha } from '../components/ui';
+import * as fs from '../services/firestore';
 import { cores } from '../theme';
 
 interface Props {
@@ -14,6 +15,8 @@ interface Props {
 export default function ConfigScreen({ digitalAtiva, onDesativarDigital, onSair }: Props) {
   const [verificando, setVerificando] = useState(false);
   const [statusUpdate, setStatusUpdate] = useState('');
+  const [testando, setTestando] = useState(false);
+  const [statusConexao, setStatusConexao] = useState('');
 
   // As atualizacoes OTA so existem no app instalado (build), nao no Expo Go nem na web.
   const ativo = Platform.OS !== 'web' && Updates.isEnabled;
@@ -37,6 +40,18 @@ export default function ConfigScreen({ digitalAtiva, onDesativarDigital, onSair 
     } finally {
       setVerificando(false);
     }
+  };
+
+  const testarConexao = async () => {
+    setTestando(true);
+    setStatusConexao('');
+    const r = await fs.testarConexao();
+    setStatusConexao(
+      r.ok
+        ? `Conectado ao banco (${r.ms} ms).`
+        : `Sem conexão com o banco. Código: ${r.codigo}.`,
+    );
+    setTestando(false);
   };
 
   return (
@@ -79,6 +94,19 @@ export default function ConfigScreen({ digitalAtiva, onDesativarDigital, onSair 
             navegador.
           </Text>
         )}
+      </Card>
+
+      <Card titulo="Conexão com o banco">
+        <Text style={s.ajuda}>
+          Se as telas aparecem vazias, teste se o app consegue falar com o servidor.
+        </Text>
+        <Botao
+          titulo={testando ? 'Testando…' : 'Testar conexão'}
+          tipo="suave"
+          onPress={testarConexao}
+          desativado={testando}
+        />
+        {statusConexao ? <Text style={s.ajuda}>{statusConexao}</Text> : null}
       </Card>
 
       <Pressable onPress={onSair} style={({ pressed }) => [s.sair, pressed && { opacity: 0.85 }]}>
