@@ -1,0 +1,52 @@
+name: Update
+
+# Publica uma atualizacao OTA (EAS Update): o app instalado baixa o codigo novo ao abrir,
+# sem trocar o APK. So vale para mudancas de JavaScript/assets; mudanca nativa exige novo build
+# (workflow "Deploy"). Rode em Actions > Update > Run workflow, na branch master.
+on:
+  workflow_dispatch:
+    inputs:
+      mensagem:
+        description: 'Mensagem da atualizacao'
+        required: false
+        default: 'Atualizacao'
+
+concurrency:
+  group: update-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  NODE_VERSION: '22'
+
+jobs:
+  atualizar:
+    name: Publicar atualizacao (EAS Update)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      - run: npm ci
+
+      - name: Checar tipos
+        run: npm run typecheck
+
+      - name: Testes
+        run: npm test -- --ci
+
+      # Publica no canal "production" (o mesmo do APK). Usa as variaveis EXPO_PUBLIC_* do ambiente
+      # production do EAS. Rodar aqui (Linux) mantem o fingerprint igual ao do build.
+      - name: Publicar a atualizacao
+        env:
+          MENSAGEM: ${{ inputs.mensagem }}
+        run: eas update --channel production --platform android --environment production --message "$MENSAGEM" --non-interactive

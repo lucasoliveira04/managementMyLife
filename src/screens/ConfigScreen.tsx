@@ -1,6 +1,8 @@
-import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import React, { useState } from 'react';
+import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import * as Updates from 'expo-updates';
 import TelaBase from '../components/TelaBase';
+import { Botao, Card, Linha } from '../components/ui';
 import { cores } from '../theme';
 
 interface Props {
@@ -10,10 +12,36 @@ interface Props {
 }
 
 export default function ConfigScreen({ digitalAtiva, onDesativarDigital, onSair }: Props) {
+  const [verificando, setVerificando] = useState(false);
+  const [statusUpdate, setStatusUpdate] = useState('');
+
+  // As atualizacoes OTA so existem no app instalado (build), nao no Expo Go nem na web.
+  const ativo = Platform.OS !== 'web' && Updates.isEnabled;
+  const versao = Updates.updateId ? `OTA ${Updates.updateId.slice(0, 8)}` : 'versão de fábrica';
+
+  const verificar = async () => {
+    setVerificando(true);
+    setStatusUpdate('');
+    try {
+      const r = await Updates.checkForUpdateAsync();
+      if (r.isAvailable) {
+        setStatusUpdate('Baixando a atualização…');
+        await Updates.fetchUpdateAsync();
+        setStatusUpdate('Atualização instalada. Reiniciando…');
+        await Updates.reloadAsync();
+      } else {
+        setStatusUpdate('Você já está na versão mais recente.');
+      }
+    } catch {
+      setStatusUpdate('Não foi possível verificar. Verifique a conexão.');
+    } finally {
+      setVerificando(false);
+    }
+  };
+
   return (
     <TelaBase titulo="Configurações">
-      <View style={s.card}>
-        <Text style={s.cardTitulo}>Segurança</Text>
+      <Card titulo="Segurança">
         <View style={s.linha}>
           <View style={{ flex: 1 }}>
             <Text style={s.rotulo}>Login por digital</Text>
@@ -27,7 +55,31 @@ export default function ConfigScreen({ digitalAtiva, onDesativarDigital, onSair 
             </Pressable>
           ) : null}
         </View>
-      </View>
+      </Card>
+
+      <Card titulo="Atualizações do app">
+        {ativo ? (
+          <>
+            <Linha rotulo="Versão em uso" valor={versao} />
+            <Linha rotulo="Canal" valor={Updates.channel ?? '—'} />
+            <Botao
+              titulo={verificando ? 'Verificando…' : 'Verificar atualizações'}
+              tipo="suave"
+              onPress={verificar}
+              desativado={verificando}
+            />
+            {statusUpdate ? <Text style={s.ajuda}>{statusUpdate}</Text> : null}
+            <Text style={s.nota}>
+              O app também procura atualizações sozinho ao abrir e aplica na abertura seguinte.
+            </Text>
+          </>
+        ) : (
+          <Text style={s.ajuda}>
+            As atualizações automáticas só funcionam no app instalado (APK), não no Expo Go nem no
+            navegador.
+          </Text>
+        )}
+      </Card>
 
       <Pressable onPress={onSair} style={({ pressed }) => [s.sair, pressed && { opacity: 0.85 }]}>
         <Text style={s.sairTexto}>Sair</Text>
@@ -37,25 +89,10 @@ export default function ConfigScreen({ digitalAtiva, onDesativarDigital, onSair 
 }
 
 const s = StyleSheet.create({
-  card: {
-    backgroundColor: cores.card,
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: cores.borda,
-    padding: 16,
-    marginBottom: 16,
-  },
-  cardTitulo: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: cores.suave,
-    letterSpacing: 0.6,
-    textTransform: 'uppercase',
-    marginBottom: 10,
-  },
   linha: { flexDirection: 'row', alignItems: 'center' },
   rotulo: { fontSize: 15, fontWeight: '600', color: cores.texto },
-  ajuda: { fontSize: 13, color: cores.suave, marginTop: 2 },
+  ajuda: { fontSize: 13, color: cores.suave, marginTop: 4, lineHeight: 18 },
+  nota: { fontSize: 12, color: cores.suave, marginTop: 8, lineHeight: 17 },
   acao: { color: cores.primaria, fontWeight: '700' },
   sair: {
     backgroundColor: cores.ruim,
