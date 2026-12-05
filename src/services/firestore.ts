@@ -3,6 +3,7 @@ import {
   collection,
   deleteDoc,
   doc,
+  getDocFromServer,
   getDocs,
   onSnapshot,
   query,
@@ -136,3 +137,18 @@ export const ouvirConfig = (cb: (c: { metaReservaMeses: number }) => void, onErr
 
 export const salvarMetaReserva = (metaReservaMeses: number) =>
   setDoc(ref('settings', 'geral'), { metaReservaMeses }, { merge: true });
+
+/**
+ * Testa se o app consegue falar com o servidor do Firestore (ignora o cache).
+ * Devolve o tempo gasto ou o codigo do erro (ex.: "unavailable", "permission-denied").
+ */
+export async function testarConexao(): Promise<{ ok: true; ms: number } | { ok: false; codigo: string }> {
+  const inicio = Date.now();
+  try {
+    const limite = new Promise<never>((_, rej) => setTimeout(() => rej({ code: 'tempo-esgotado' }), 15000));
+    await Promise.race([getDocFromServer(ref('settings', 'geral')), limite]);
+    return { ok: true, ms: Date.now() - inicio };
+  } catch (e: any) {
+    return { ok: false, codigo: String(e?.code ?? e?.message ?? 'desconhecido') };
+  }
+}

@@ -1,24 +1,51 @@
-import React from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import React, { useContext } from 'react';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { VoltarContext } from '../navigation/VoltarContext';
 import { cores } from '../theme';
 
 interface Props {
   titulo: string;
   subtitulo?: string;
+  /** Botão no canto direito do cabeçalho (ex.: engrenagem). */
+  acao?: React.ReactNode;
   children?: React.ReactNode;
 }
 
-/** Moldura comum das paginas: cabecalho respeitando a area segura + conteudo rolavel. */
-export default function TelaBase({ titulo, subtitulo, children }: Props) {
+/**
+ * Moldura comum das páginas: cabeçalho respeitando a área segura + conteúdo rolável.
+ * Dentro de uma área (Financeiro, Carreira...) mostra "‹ Início" para voltar à tela inicial.
+ */
+export default function TelaBase({ titulo, subtitulo, acao, children }: Props) {
   const insets = useSafeAreaInsets();
+  const voltar = useContext(VoltarContext);
   return (
     <ScrollView
       style={s.tela}
-      contentContainerStyle={[s.conteudo, { paddingTop: insets.top + 16 }]}
+      contentContainerStyle={[s.conteudo, { paddingTop: insets.top + 12 }]}
     >
-      <Text style={s.titulo}>{titulo}</Text>
-      {subtitulo ? <Text style={s.subtitulo}>{subtitulo}</Text> : null}
+      {voltar ? (
+        <Pressable
+          onPress={voltar}
+          hitSlop={10}
+          accessibilityRole="button"
+          accessibilityLabel="Voltar para o início"
+          style={s.voltar}
+        >
+          <Ionicons name="chevron-back" size={18} color={cores.primaria} />
+          <Text style={s.voltarTexto}>Início</Text>
+        </Pressable>
+      ) : null}
+
+      <View style={s.cabecalho}>
+        <View style={{ flex: 1 }}>
+          <Text style={s.titulo}>{titulo}</Text>
+          {subtitulo ? <Text style={s.subtitulo}>{subtitulo}</Text> : null}
+        </View>
+        {acao}
+      </View>
+
       <View style={s.corpo}>{children}</View>
     </ScrollView>
   );
@@ -36,6 +63,9 @@ export function EmConstrucao({ texto }: { texto: string }) {
 const s = StyleSheet.create({
   tela: { flex: 1, backgroundColor: cores.bg },
   conteudo: { paddingHorizontal: 16, paddingBottom: 24 },
+  voltar: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', marginBottom: 6, marginLeft: -4 },
+  voltarTexto: { color: cores.primaria, fontWeight: '600', fontSize: 15 },
+  cabecalho: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
   titulo: { fontSize: 24, fontWeight: '800', color: cores.texto },
   subtitulo: { fontSize: 13, color: cores.suave, marginTop: 4 },
   corpo: { marginTop: 20 },

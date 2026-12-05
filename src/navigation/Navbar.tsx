@@ -4,7 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { cores } from '../theme';
 
-export type Rota = 'inicio' | 'mes' | 'lancamentos' | 'reserva' | 'config';
+export type Rota = 'resumo' | 'mes' | 'lancamentos' | 'reserva' | 'config';
 
 type IconeNome = React.ComponentProps<typeof Ionicons>['name'];
 
@@ -15,9 +15,9 @@ interface Item {
   iconeAtivo: IconeNome;
 }
 
-// Inicio (visao geral) + uma aba por pagina da planilha + a engrenagem de configuracoes.
+// Area Financeiro: Resumo (visao geral) + uma aba por pagina da planilha + a engrenagem de configuracoes.
 const ITENS: Item[] = [
-  { rota: 'inicio', rotulo: 'Início', icone: 'home-outline', iconeAtivo: 'home' },
+  { rota: 'resumo', rotulo: 'Resumo', icone: 'stats-chart-outline', iconeAtivo: 'stats-chart' },
   { rota: 'mes', rotulo: 'Mês', icone: 'calendar-outline', iconeAtivo: 'calendar' },
   { rota: 'lancamentos', rotulo: 'Lançamentos', icone: 'wallet-outline', iconeAtivo: 'wallet' },
   {

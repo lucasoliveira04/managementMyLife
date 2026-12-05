@@ -1,7 +1,10 @@
 import React, { useState } from 'react';
 import { View } from 'react-native';
 import Navbar, { type Rota } from './Navbar';
+import { VoltarContext } from './VoltarContext';
 import InicioScreen from '../screens/InicioScreen';
+import CarreiraScreen from '../screens/CarreiraScreen';
+import ResumoScreen from '../screens/ResumoScreen';
 import MesScreen from '../screens/MesScreen';
 import LancamentosScreen from '../screens/LancamentosScreen';
 import ReservaScreen from '../screens/ReservaScreen';
@@ -15,32 +18,69 @@ interface Props {
   onSair: () => void;
 }
 
+// A tela inicial escolhe a área. Financeiro tem a navbar; Carreira e Configurações são telas simples.
+type Area = 'inicio' | 'financeiro' | 'carreira' | 'config';
+
 export default function AppNavigator({ digitalAtiva, onDesativarDigital, onSair }: Props) {
-  // A tela inicial e a visao geral; o mes atual fica na aba Mes.
-  const [rota, setRota] = useState<Rota>('inicio');
+  const [area, setArea] = useState<Area>('inicio');
+  const [rota, setRota] = useState<Rota>('resumo');
   const [mes, setMes] = useState(mesAtual());
 
+  const config = (
+    <ConfigScreen
+      digitalAtiva={digitalAtiva}
+      onDesativarDigital={onDesativarDigital}
+      onSair={onSair}
+    />
+  );
+
+  const abrirFinanceiro = (r: Rota = 'resumo') => {
+    setRota(r);
+    setArea('financeiro');
+  };
+
+  // Da tela Resumo: abre o mês escolhido na aba Mês.
   const abrirMes = (m: string) => {
     setMes(m);
     setRota('mes');
   };
 
+  const voltarAoInicio = () => setArea('inicio');
+
+  let conteudo: React.ReactNode;
+  if (area === 'inicio') {
+    conteudo = (
+      <InicioScreen
+        onAbrirFinanceiro={() => abrirFinanceiro()}
+        onAbrirCarreira={() => setArea('carreira')}
+        onAbrirConfig={() => setArea('config')}
+      />
+    );
+  } else if (area === 'carreira') {
+    conteudo = <CarreiraScreen />;
+  } else if (area === 'config') {
+    conteudo = config;
+  } else {
+    conteudo = (
+      <>
+        <View style={{ flex: 1 }}>
+          {rota === 'resumo' && <ResumoScreen onAbrirMes={abrirMes} />}
+          {rota === 'mes' && <MesScreen mes={mes} setMes={setMes} />}
+          {rota === 'lancamentos' && <LancamentosScreen />}
+          {rota === 'reserva' && <ReservaScreen />}
+          {rota === 'config' && config}
+        </View>
+        <Navbar ativa={rota} onMudar={setRota} />
+      </>
+    );
+  }
+
   return (
     <View style={{ flex: 1, backgroundColor: cores.bg }}>
-      <View style={{ flex: 1 }}>
-        {rota === 'inicio' && <InicioScreen onAbrirMes={abrirMes} />}
-        {rota === 'mes' && <MesScreen mes={mes} setMes={setMes} />}
-        {rota === 'lancamentos' && <LancamentosScreen />}
-        {rota === 'reserva' && <ReservaScreen />}
-        {rota === 'config' && (
-          <ConfigScreen
-            digitalAtiva={digitalAtiva}
-            onDesativarDigital={onDesativarDigital}
-            onSair={onSair}
-          />
-        )}
-      </View>
-      <Navbar ativa={rota} onMudar={setRota} />
+      {/* Fora da tela inicial, todas as telas mostram "‹ Início". */}
+      <VoltarContext.Provider value={area === 'inicio' ? null : voltarAoInicio}>
+        {conteudo}
+      </VoltarContext.Provider>
     </View>
   );
 }
