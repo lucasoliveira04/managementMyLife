@@ -1,164 +1,116 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import TelaBase from '../components/TelaBase';
-import { Barra, Card, Linha } from '../components/ui';
-import * as fs from '../services/firestore';
-import type { Fonte, Lancamento, ReservaManual } from '../types';
-import { resumosPorMes, totalGuardado, ultimosLancamentos } from '../utils/calc';
-import { formatBRL, formatPct } from '../utils/money';
-import { mesAtual, rotuloMes } from '../utils/mes';
 import { cores } from '../theme';
+import { dataPorExtenso, saudacao } from '../utils/saudacao';
+
+type IconeNome = React.ComponentProps<typeof Ionicons>['name'];
 
 interface Props {
-  /** Abre a aba Mês no mês escolhido. */
-  onAbrirMes: (mes: string) => void;
+  onAbrirFinanceiro: () => void;
+  onAbrirCarreira: () => void;
+  onAbrirConfig: () => void;
 }
 
-const MESES_NO_GRAFICO = 6;
-
-function saudacao(): string {
-  const h = new Date().getHours();
-  if (h < 5) return 'Boa madrugada';
-  if (h < 12) return 'Bom dia';
-  if (h < 18) return 'Boa tarde';
-  return 'Boa noite';
-}
-
-function dataPorExtenso(): string {
-  try {
-    const t = new Date().toLocaleDateString('pt-BR', {
-      weekday: 'long',
-      day: 'numeric',
-      month: 'long',
-    });
-    return t.charAt(0).toUpperCase() + t.slice(1);
-  } catch {
-    return '';
-  }
-}
-
-// Visao geral: nao mostra um mes so, e sim o panorama de todos os lancamentos.
-export default function InicioScreen({ onAbrirMes }: Props) {
-  const [fontes, setFontes] = useState<Fonte[] | null>(null);
-  const [lancs, setLancs] = useState<Lancamento[] | null>(null);
-  const [manuais, setManuais] = useState<ReservaManual[]>([]);
-  const [erro, setErro] = useState('');
-
-  useEffect(() => {
-    const falha = () => setErro('Não foi possível carregar os dados. Verifique a conexão.');
-    const a = fs.ouvirFontes(setFontes, falha);
-    const b = fs.ouvirTodosLancamentos(setLancs, falha);
-    const c = fs.ouvirReservaManual(setManuais, falha);
-    return () => {
-      a();
-      b();
-      c();
-    };
-  }, []);
-
-  const carregando = fontes === null || lancs === null;
-  const meses = useMemo(
-    () => resumosPorMes(fontes ?? [], lancs ?? [], mesAtual(), MESES_NO_GRAFICO),
-    [fontes, lancs],
-  );
-  const recentes = useMemo(() => ultimosLancamentos(lancs ?? [], 5), [lancs]);
-  const guardado = useMemo(() => totalGuardado(lancs ?? [], manuais), [lancs, manuais]);
-  const gastoTotal = useMemo(() => (lancs ?? []).reduce((s, l) => s + l.valor, 0), [lancs]);
-  const nomeFonte = (id: string) => fontes?.find((f) => f.id === id)?.nome ?? '—';
-  const vazio = !carregando && (fontes?.length ?? 0) === 0 && (lancs?.length ?? 0) === 0;
-
+// Tela inicial: escolhe a área do app. Cada área tem a sua própria navegação.
+export default function InicioScreen({ onAbrirFinanceiro, onAbrirCarreira, onAbrirConfig }: Props) {
   return (
-    <TelaBase titulo={saudacao()} subtitulo={dataPorExtenso()}>
-      {erro ? <Text style={s.erro}>{erro}</Text> : null}
+    <TelaBase
+      titulo={saudacao()}
+      subtitulo={dataPorExtenso()}
+      acao={
+        <Pressable
+          onPress={onAbrirConfig}
+          hitSlop={10}
+          accessibilityRole="button"
+          accessibilityLabel="Configurações"
+          style={s.engrenagem}
+        >
+          <Ionicons name="settings-outline" size={24} color={cores.suave} />
+        </Pressable>
+      }
+    >
+      <Text style={s.pergunta}>O que você quer acompanhar?</Text>
 
-      {carregando && !erro ? (
-        <Text style={s.suave}>Carregando…</Text>
-      ) : vazio ? (
-        <Card titulo="Bem-vindo ao minhaVida">
-          <Text style={s.texto}>
-            Ainda não há nada por aqui. Abra a aba Mês, cadastre sua primeira fonte de renda e
-            lance seus gastos. O panorama aparece nesta tela.
-          </Text>
-        </Card>
-      ) : (
-        <>
-          <Card titulo="Visão geral">
-            <Linha rotulo="Guardado na reserva" valor={formatBRL(guardado)} cor={cores.ok} forte />
-            <Linha rotulo="Total já gasto" valor={formatBRL(gastoTotal)} />
-            <Linha rotulo="Lançamentos" valor={String(lancs?.length ?? 0)} />
-          </Card>
-
-          <Card titulo={`Últimos ${MESES_NO_GRAFICO} meses`}>
-            {meses.map((m) => (
-              <Pressable
-                key={m.mes}
-                onPress={() => onAbrirMes(m.mes)}
-                accessibilityLabel={`Abrir ${rotuloMes(m.mes)}`}
-                style={({ pressed }) => [s.mes, pressed && { backgroundColor: cores.bg }]}
-              >
-                <View style={s.mesTopo}>
-                  <Text style={s.mesNome}>{rotuloMes(m.mes)}</Text>
-                  <Text style={s.mesValor}>
-                    {m.temLancamentos ? formatBRL(m.gastos) : 'sem gastos'}
-                  </Text>
-                </View>
-                <Barra
-                  progresso={m.rendaComprometida}
-                  cor={m.rendaComprometida > 1 ? cores.ruim : cores.primaria}
-                />
-                {m.temLancamentos && m.receitas > 0 ? (
-                  <Text style={s.suave}>
-                    {formatPct(m.rendaComprometida)} da renda ·{' '}
-                    {m.saldo < 0 ? 'faltou' : 'sobrou'} {formatBRL(Math.abs(m.saldo))}
-                  </Text>
-                ) : null}
-              </Pressable>
-            ))}
-          </Card>
-
-          <Card titulo="Últimos lançamentos">
-            {recentes.length === 0 ? (
-              <Text style={s.texto}>Nenhum gasto lançado ainda.</Text>
-            ) : (
-              recentes.map((l, i) => (
-                <Pressable
-                  key={l.id}
-                  onPress={() => onAbrirMes(l.mes)}
-                  style={[s.item, i === recentes.length - 1 && { borderBottomWidth: 0 }]}
-                >
-                  <View style={{ flex: 1 }}>
-                    <Text style={s.itemNome}>{l.descricao}</Text>
-                    <Text style={s.suave}>
-                      {nomeFonte(l.fonteId)} · {rotuloMes(l.mes)}
-                    </Text>
-                  </View>
-                  <Text style={s.itemValor}>{formatBRL(l.valor)}</Text>
-                </Pressable>
-              ))
-            )}
-          </Card>
-        </>
-      )}
+      <Opcao
+        icone="wallet"
+        titulo="Financeiro"
+        descricao="Mês, lançamentos e reserva de emergência"
+        cor={cores.primaria}
+        onPress={onAbrirFinanceiro}
+      />
+      <Opcao
+        icone="briefcase"
+        titulo="Carreira"
+        descricao="Em breve"
+        cor="#7A4FE0"
+        onPress={onAbrirCarreira}
+        emBreve
+      />
     </TelaBase>
   );
 }
 
+function Opcao({
+  icone,
+  titulo,
+  descricao,
+  cor,
+  onPress,
+  emBreve,
+}: {
+  icone: IconeNome;
+  titulo: string;
+  descricao: string;
+  cor: string;
+  onPress: () => void;
+  emBreve?: boolean;
+}) {
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={titulo}
+      style={({ pressed }) => [s.opcao, pressed && { opacity: 0.85 }]}
+    >
+      <View style={[s.icone, { backgroundColor: cor }]}>
+        <Ionicons name={icone} size={28} color="#fff" />
+      </View>
+      <View style={{ flex: 1 }}>
+        <View style={s.tituloLinha}>
+          <Text style={s.opcaoTitulo}>{titulo}</Text>
+          {emBreve ? (
+            <View style={s.selo}>
+              <Text style={s.seloTexto}>Em breve</Text>
+            </View>
+          ) : null}
+        </View>
+        {!emBreve ? <Text style={s.opcaoDescricao}>{descricao}</Text> : null}
+      </View>
+      <Ionicons name="chevron-forward" size={22} color={cores.suave} />
+    </Pressable>
+  );
+}
+
 const s = StyleSheet.create({
-  erro: { color: cores.ruim, marginBottom: 12, fontSize: 14 },
-  suave: { color: cores.suave, fontSize: 12, marginTop: 2 },
-  texto: { color: cores.suave, fontSize: 14, lineHeight: 20 },
-  mes: { paddingVertical: 8, borderRadius: 8 },
-  mesTopo: { flexDirection: 'row', justifyContent: 'space-between' },
-  mesNome: { color: cores.texto, fontWeight: '700', fontSize: 14 },
-  mesValor: { color: cores.texto, fontWeight: '600', fontSize: 14 },
-  item: {
+  engrenagem: { padding: 4 },
+  pergunta: { fontSize: 15, color: cores.suave, marginBottom: 12 },
+  opcao: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 10,
-    gap: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: cores.borda,
+    gap: 14,
+    backgroundColor: cores.card,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: cores.borda,
+    padding: 18,
+    marginBottom: 14,
   },
-  itemNome: { color: cores.texto, fontSize: 15, fontWeight: '600' },
-  itemValor: { color: cores.texto, fontSize: 15, fontWeight: '700' },
+  icone: { width: 56, height: 56, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
+  tituloLinha: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  opcaoTitulo: { fontSize: 19, fontWeight: '800', color: cores.texto },
+  opcaoDescricao: { fontSize: 13, color: cores.suave, marginTop: 3, lineHeight: 18 },
+  selo: { backgroundColor: '#EFE8FC', borderRadius: 10, paddingHorizontal: 8, paddingVertical: 2 },
+  seloTexto: { color: '#7A4FE0', fontSize: 11, fontWeight: '700' },
 });

@@ -1,0 +1,106 @@
+import React from 'react';
+import { fireEvent, render, screen } from '@testing-library/react-native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import AppNavigator from '../AppNavigator';
+
+// O banco e as atualizacoes OTA ficam fora do teste: so a navegacao importa aqui.
+jest.mock('../../services/firestore', () => {
+  const ouvir = (cb: (x: unknown[]) => void) => {
+    cb([]);
+    return () => {};
+  };
+  return {
+    ouvirFontes: ouvir,
+    ouvirTodosLancamentos: ouvir,
+    ouvirReservaManual: ouvir,
+    ouvirEssenciais: ouvir,
+    ouvirLancamentos: (_mes: string, cb: (x: unknown[]) => void) => ouvir(cb),
+    ouvirReceitasMes: (_mes: string, cb: (x: object) => void) => {
+      cb({});
+      return () => {};
+    },
+    ouvirConfig: (cb: (c: { metaReservaMeses: number }) => void) => {
+      cb({ metaReservaMeses: 6 });
+      return () => {};
+    },
+    testarConexao: jest.fn(),
+  };
+});
+jest.mock('expo-updates', () => ({ isEnabled: false, updateId: null, channel: null }));
+// Os icones dependem de fontes nativas; aqui basta um componente vazio.
+jest.mock('@expo/vector-icons', () => ({ Ionicons: () => null }));
+
+function abrir() {
+  return render(
+    <SafeAreaProvider
+      initialMetrics={{
+        frame: { x: 0, y: 0, width: 360, height: 640 },
+        insets: { top: 0, left: 0, right: 0, bottom: 0 },
+      }}
+    >
+      <AppNavigator digitalAtiva={false} onDesativarDigital={() => {}} onSair={() => {}} />
+    </SafeAreaProvider>,
+  );
+}
+
+describe('AppNavigator', () => {
+  it('abre na tela inicial com as opções Financeiro e Carreira', () => {
+    abrir();
+    expect(screen.getByText('O que você quer acompanhar?')).toBeTruthy();
+    expect(screen.getByLabelText('Financeiro')).toBeTruthy();
+    expect(screen.getByLabelText('Carreira')).toBeTruthy();
+    expect(screen.getByLabelText('Configurações')).toBeTruthy();
+    // a navbar do financeiro nao aparece na tela inicial
+    expect(screen.queryByLabelText('Lançamentos')).toBeNull();
+  });
+
+  it('Financeiro abre o resumo com a navbar e permite trocar de aba', () => {
+    abrir();
+    fireEvent.press(screen.getByLabelText('Financeiro'));
+    expect(screen.getByText('Visão geral das suas finanças')).toBeTruthy();
+    expect(screen.queryByText('O que você quer acompanhar?')).toBeNull();
+
+    fireEvent.press(screen.getByLabelText('Mês'));
+    expect(screen.getByText('Gestão do mês')).toBeTruthy();
+    fireEvent.press(screen.getByLabelText('Lançamentos'));
+    expect(screen.getByText('Receitas e fontes de renda')).toBeTruthy();
+    fireEvent.press(screen.getByLabelText('Reserva'));
+    expect(screen.getByText('Meta, aportes e cobertura')).toBeTruthy();
+    fireEvent.press(screen.getByLabelText('Config'));
+    expect(screen.getByText('Segurança')).toBeTruthy();
+  });
+
+  it('volta do Financeiro para a tela inicial', () => {
+    abrir();
+    fireEvent.press(screen.getByLabelText('Financeiro'));
+    fireEvent.press(screen.getByLabelText('Voltar para o início'));
+    expect(screen.getByText('O que você quer acompanhar?')).toBeTruthy();
+    expect(screen.queryByLabelText('Lançamentos')).toBeNull();
+  });
+
+  it('Carreira abre a área em construção e volta', () => {
+    abrir();
+    fireEvent.press(screen.getByLabelText('Carreira'));
+    expect(screen.getByText('Acompanhe sua trajetória profissional')).toBeTruthy();
+    expect(screen.getByText('Em construção')).toBeTruthy();
+    fireEvent.press(screen.getByLabelText('Voltar para o início'));
+    expect(screen.getByText('O que você quer acompanhar?')).toBeTruthy();
+  });
+
+  it('a engrenagem da tela inicial abre as configurações e volta', () => {
+    abrir();
+    fireEvent.press(screen.getByLabelText('Configurações'));
+    expect(screen.getByText('Segurança')).toBeTruthy();
+    fireEvent.press(screen.getByLabelText('Voltar para o início'));
+    expect(screen.getByText('O que você quer acompanhar?')).toBeTruthy();
+  });
+
+  it('entrar de novo no Financeiro volta para o Resumo', () => {
+    abrir();
+    fireEvent.press(screen.getByLabelText('Financeiro'));
+    fireEvent.press(screen.getByLabelText('Reserva'));
+    fireEvent.press(screen.getByLabelText('Voltar para o início'));
+    fireEvent.press(screen.getByLabelText('Financeiro'));
+    expect(screen.getByText('Visão geral das suas finanças')).toBeTruthy();
+  });
+});
