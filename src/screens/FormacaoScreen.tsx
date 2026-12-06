@@ -20,7 +20,7 @@ import { criarEstilos, useCores } from '../theme';
 const CAMPOS: CampoForm[] = [
   { chave: 'tipo', rotulo: 'Tipo', tipo: 'opcoes', opcoes: TIPOS_FORMACAO, obrigatorio: true },
   { chave: 'titulo', rotulo: 'Nome do curso, certificação ou idioma', tipo: 'texto', obrigatorio: true, placeholder: 'Ex.: Curso de React Native' },
-  { chave: 'instituicao', rotulo: 'Instituição', tipo: 'texto', obrigatorio: true, placeholder: 'Ex.: Universidade, plataforma, escola' },
+  { chave: 'instituicao', rotulo: 'Instituição (opcional)', tipo: 'texto', placeholder: 'Ex.: Universidade, plataforma, escola' },
   { chave: 'inicio', rotulo: 'Início', tipo: 'mes' },
   { chave: 'fim', rotulo: 'Fim (ou previsão)', tipo: 'mes' },
   { chave: 'concluido', rotulo: 'Concluído', tipo: 'sim_nao' },

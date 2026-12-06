@@ -150,7 +150,8 @@ function linhaFormacao(f: Formacao): string {
   const periodo = f.inicio || f.fim
     ? ` (${f.inicio ? rotuloMesCurto(f.inicio) : ''}${f.inicio && f.fim ? ' – ' : ''}${f.fim ? rotuloMesCurto(f.fim) : ''}${f.concluido ? '' : ', em andamento'})`
     : f.concluido ? '' : ' (em andamento)';
-  return `• ${f.titulo} — ${f.instituicao}${periodo}${f.link ? `\n  ${f.link}` : ''}`;
+  const inst = f.instituicao.trim() ? ` — ${f.instituicao.trim()}` : '';
+  return `• ${f.titulo}${inst}${periodo}${f.link ? `\n  ${f.link}` : ''}`;
 }
 
 /** Monta o curriculo em texto puro, pronto para compartilhar ou colar. */

@@ -185,6 +185,17 @@ describe('montarCurriculo', () => {
     expect(texto).toContain('HABILIDADES\nReact Native · TypeScript · Firebase · Git · SQL');
   });
 
+  it('escreve uma formacao sem instituicao sem deixar um traco solto', () => {
+    const so = montarCurriculo(
+      { ...perfilVazio, nome: 'Fulano' },
+      [],
+      [form('i', { tipo: 'Idioma', titulo: 'Inglês avançado', instituicao: '', inicio: null, fim: null, concluido: true })],
+      '2026-12',
+    );
+    expect(so).toContain('IDIOMAS\n• Inglês avançado');
+    expect(so).not.toContain('Inglês avançado —');
+  });
+
   it('omite as secoes sem conteudo', () => {
     const so = montarCurriculo({ ...perfilVazio, nome: 'Fulano' }, [], [], '2026-12');
     expect(so).toBe('FULANO');
