@@ -28,6 +28,8 @@ export interface CampoForm {
   obrigatorio?: boolean;
   /** Para o tipo "opcoes". */
   opcoes?: string[];
+  /** Altura mínima do campo "multilinha" (padrão 110). */
+  altura?: number;
   /** Esconde o campo conforme os valores atuais (ex.: "Fim" some quando "Trabalho atual"). */
   ocultoSe?: (valores: Record<string, string>) => boolean;
 }
@@ -158,7 +160,7 @@ export default function FormularioModal({
         }
         placeholder={c.tipo === 'mes' ? (c.placeholder ?? 'MM/AAAA') : c.placeholder}
         multiline={c.tipo === 'multilinha'}
-        style={c.tipo === 'multilinha' ? s.multilinha : undefined}
+        style={c.tipo === 'multilinha' ? [s.multilinha, c.altura ? { minHeight: c.altura } : null] : undefined}
         autoCapitalize={c.tipo === 'mes' ? 'none' : undefined}
       />
     );

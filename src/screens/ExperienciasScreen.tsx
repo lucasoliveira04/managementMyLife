@@ -13,26 +13,38 @@ import {
   textoParaMes,
   TIPOS_EXPERIENCIA,
 } from '../utils/carreira';
+import { CAMPO_VER_IDIOMA, ocultoSeNaoEn, ocultoSeNaoEs, ocultoSeNaoPt } from '../utils/idiomaForm';
 import { mesAtual } from '../utils/mes';
 import { criarEstilos } from '../theme';
 
+// PT-BR traz os dados principais; EN-US e ES só o cargo e as entregas traduzidos.
 const CAMPOS: CampoForm[] = [
-  { chave: 'cargo', rotulo: 'Cargo', tipo: 'texto', obrigatorio: true, placeholder: 'Ex.: Desenvolvedor Mobile' },
-  { chave: 'empresa', rotulo: 'Empresa', tipo: 'texto', obrigatorio: true, placeholder: 'Nome da empresa' },
-  { chave: 'tipo', rotulo: 'Tipo de vínculo', tipo: 'opcoes', opcoes: TIPOS_EXPERIENCIA },
-  { chave: 'local', rotulo: 'Local', tipo: 'texto', placeholder: 'Cidade ou Remoto' },
-  { chave: 'inicio', rotulo: 'Início', tipo: 'mes', obrigatorio: true },
-  { chave: 'atual', rotulo: 'Trabalho aqui atualmente', tipo: 'sim_nao' },
-  { chave: 'fim', rotulo: 'Fim', tipo: 'mes', ocultoSe: (v) => v.atual === 'sim' },
+  CAMPO_VER_IDIOMA,
+  { chave: 'cargo', rotulo: 'Cargo', tipo: 'texto', placeholder: 'Ex.: Desenvolvedor Mobile', ocultoSe: ocultoSeNaoPt },
+  { chave: 'cargo_en', rotulo: 'Cargo (inglês)', tipo: 'texto', ocultoSe: ocultoSeNaoEn },
+  { chave: 'cargo_es', rotulo: 'Cargo (espanhol)', tipo: 'texto', ocultoSe: ocultoSeNaoEs },
+  { chave: 'empresa', rotulo: 'Empresa', tipo: 'texto', placeholder: 'Nome da empresa', ocultoSe: ocultoSeNaoPt },
+  { chave: 'tipo', rotulo: 'Tipo de vínculo', tipo: 'opcoes', opcoes: TIPOS_EXPERIENCIA, ocultoSe: ocultoSeNaoPt },
+  { chave: 'local', rotulo: 'Local', tipo: 'texto', placeholder: 'Cidade ou Remoto', ocultoSe: ocultoSeNaoPt },
+  { chave: 'inicio', rotulo: 'Início', tipo: 'mes', ocultoSe: ocultoSeNaoPt },
+  { chave: 'atual', rotulo: 'Trabalho aqui atualmente', tipo: 'sim_nao', ocultoSe: ocultoSeNaoPt },
+  { chave: 'fim', rotulo: 'Fim', tipo: 'mes', ocultoSe: (v) => v.atual === 'sim' || ocultoSeNaoPt(v) },
   {
     chave: 'descricao',
     rotulo: 'O que você fez e entregou',
     tipo: 'multilinha',
     placeholder: 'Uma entrega por linha. Prefira resultados: "Reduzi o tempo de carga em 30%"',
+    ocultoSe: ocultoSeNaoPt,
   },
+  { chave: 'descricao_en', rotulo: 'O que você fez e entregou (inglês)', tipo: 'multilinha', placeholder: 'Uma entrega por linha, em inglês', ocultoSe: ocultoSeNaoEn },
+  { chave: 'descricao_es', rotulo: 'O que você fez e entregou (espanhol)', tipo: 'multilinha', placeholder: 'Uma entrega por linha, em espanhol', ocultoSe: ocultoSeNaoEs },
 ];
 
 function validar(v: Record<string, string>): string | null {
+  // os campos obrigatórios ficam na visão PT-BR; confere mesmo se o formulário estiver em EN-US ou ES
+  if (!v.cargo?.trim()) return 'Informe o cargo (na visão PT-BR).';
+  if (!v.empresa?.trim()) return 'Informe a empresa (na visão PT-BR).';
+  if (!textoParaMes(v.inicio ?? '')) return 'Informe o início no formato MM/AAAA (na visão PT-BR).';
   if (v.atual === 'sim') return null;
   if (!v.fim?.trim()) return 'Informe o fim ou marque "Trabalho aqui atualmente".';
   const ini = textoParaMes(v.inicio);
@@ -67,15 +79,20 @@ export default function ExperienciasScreen() {
 
   const salvar = async (v: Record<string, string>) => {
     const atual = v.atual === 'sim';
+    const t = (c: string) => (v[c] ?? '').trim();
     const dados = {
-      cargo: v.cargo.trim(),
-      empresa: v.empresa.trim(),
-      tipo: v.tipo,
-      local: v.local.trim(),
+      cargo: t('cargo'),
+      empresa: t('empresa'),
+      tipo: v.tipo ?? '',
+      local: t('local'),
       inicio: textoParaMes(v.inicio) as string,
       atual,
-      fim: atual ? null : textoParaMes(v.fim),
-      descricao: v.descricao.trim(),
+      fim: atual ? null : textoParaMes(v.fim ?? ''),
+      descricao: t('descricao'),
+      cargo_en: t('cargo_en'),
+      cargo_es: t('cargo_es'),
+      descricao_en: t('descricao_en'),
+      descricao_es: t('descricao_es'),
     };
     if (editando) await fs.atualizarExperiencia(editando.id, dados);
     else await fs.adicionarExperiencia(dados);
@@ -147,8 +164,13 @@ export default function ExperienciasScreen() {
                 atual: editando.atual ? 'sim' : '',
                 fim: mesParaTexto(editando.fim),
                 descricao: editando.descricao,
+                cargo_en: editando.cargo_en ?? '',
+                cargo_es: editando.cargo_es ?? '',
+                descricao_en: editando.descricao_en ?? '',
+                descricao_es: editando.descricao_es ?? '',
+                ver: 'PT-BR',
               }
-            : undefined
+            : { ver: 'PT-BR' }
         }
         validar={validar}
         onSalvar={salvar}

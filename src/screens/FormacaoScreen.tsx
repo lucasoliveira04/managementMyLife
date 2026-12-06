@@ -15,19 +15,27 @@ import {
   TIPOS_ACADEMICOS,
   TIPOS_FORMACAO,
 } from '../utils/carreira';
+import { CAMPO_VER_IDIOMA, ocultoSeNaoEn, ocultoSeNaoEs, ocultoSeNaoPt } from '../utils/idiomaForm';
 import { criarEstilos, useCores } from '../theme';
 
+// PT-BR traz os dados principais; EN-US e ES só o nome traduzido.
 const CAMPOS: CampoForm[] = [
-  { chave: 'tipo', rotulo: 'Tipo', tipo: 'opcoes', opcoes: TIPOS_FORMACAO, obrigatorio: true },
-  { chave: 'titulo', rotulo: 'Nome do curso, certificação ou idioma', tipo: 'texto', obrigatorio: true, placeholder: 'Ex.: Curso de React Native' },
-  { chave: 'instituicao', rotulo: 'Instituição (opcional)', tipo: 'texto', placeholder: 'Ex.: Universidade, plataforma, escola' },
-  { chave: 'inicio', rotulo: 'Início', tipo: 'mes' },
-  { chave: 'fim', rotulo: 'Fim (ou previsão)', tipo: 'mes' },
-  { chave: 'concluido', rotulo: 'Concluído', tipo: 'sim_nao' },
-  { chave: 'link', rotulo: 'Link do certificado (opcional)', tipo: 'texto' },
+  CAMPO_VER_IDIOMA,
+  { chave: 'tipo', rotulo: 'Tipo', tipo: 'opcoes', opcoes: TIPOS_FORMACAO, ocultoSe: ocultoSeNaoPt },
+  { chave: 'titulo', rotulo: 'Nome do curso, certificação ou idioma', tipo: 'texto', placeholder: 'Ex.: Curso de React Native', ocultoSe: ocultoSeNaoPt },
+  { chave: 'titulo_en', rotulo: 'Nome (inglês)', tipo: 'texto', ocultoSe: ocultoSeNaoEn },
+  { chave: 'titulo_es', rotulo: 'Nome (espanhol)', tipo: 'texto', ocultoSe: ocultoSeNaoEs },
+  { chave: 'instituicao', rotulo: 'Instituição (opcional)', tipo: 'texto', placeholder: 'Ex.: Universidade, plataforma, escola', ocultoSe: ocultoSeNaoPt },
+  { chave: 'inicio', rotulo: 'Início', tipo: 'mes', ocultoSe: ocultoSeNaoPt },
+  { chave: 'fim', rotulo: 'Fim (ou previsão)', tipo: 'mes', ocultoSe: ocultoSeNaoPt },
+  { chave: 'concluido', rotulo: 'Concluído', tipo: 'sim_nao', ocultoSe: ocultoSeNaoPt },
+  { chave: 'link', rotulo: 'Link do certificado (opcional)', tipo: 'texto', ocultoSe: ocultoSeNaoPt },
 ];
 
 function validar(v: Record<string, string>): string | null {
+  // tipo e nome ficam na visão PT-BR; confere mesmo se o formulário estiver em EN-US ou ES
+  if (!v.tipo) return 'Escolha o tipo (na visão PT-BR).';
+  if (!v.titulo?.trim()) return 'Informe o nome (na visão PT-BR).';
   const ini = textoParaMes(v.inicio ?? '');
   const fim = textoParaMes(v.fim ?? '');
   if (ini && fim && fim < ini) return 'O fim não pode ser antes do início.';
@@ -65,14 +73,17 @@ export default function FormacaoScreen() {
   };
 
   const salvar = async (v: Record<string, string>) => {
+    const t = (c: string) => (v[c] ?? '').trim();
     const dados = {
       tipo: v.tipo,
-      titulo: v.titulo.trim(),
-      instituicao: v.instituicao.trim(),
+      titulo: t('titulo'),
+      instituicao: t('instituicao'),
       inicio: textoParaMes(v.inicio ?? ''),
       fim: textoParaMes(v.fim ?? ''),
       concluido: v.concluido === 'sim',
-      link: (v.link ?? '').trim(),
+      link: t('link'),
+      titulo_en: t('titulo_en'),
+      titulo_es: t('titulo_es'),
     };
     if (editando) await fs.atualizarFormacao(editando.id, dados);
     else await fs.adicionarFormacao(dados);
@@ -162,8 +173,11 @@ export default function FormacaoScreen() {
                 fim: mesParaTexto(editando.fim),
                 concluido: editando.concluido ? 'sim' : '',
                 link: editando.link,
+                titulo_en: editando.titulo_en ?? '',
+                titulo_es: editando.titulo_es ?? '',
+                ver: 'PT-BR',
               }
-            : { tipo: 'Curso', concluido: 'sim' }
+            : { tipo: 'Curso', concluido: 'sim', ver: 'PT-BR' }
         }
         validar={validar}
         onSalvar={salvar}

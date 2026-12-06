@@ -7,20 +7,29 @@ import { Barra, Botao, Card, Chip } from '../components/ui';
 import * as fs from '../services/firestore';
 import type { Experiencia, Formacao, Perfil } from '../types';
 import { completudePerfil, habilidadesDe, normalizarUrl, perfilVazio } from '../utils/carreira';
+import { CAMPO_VER_IDIOMA, ocultoSeNaoEn, ocultoSeNaoEs, ocultoSeNaoPt } from '../utils/idiomaForm';
 import { formatPct } from '../utils/money';
 import { criarEstilos, useCores } from '../theme';
 
+// PT-BR traz os dados principais; EN-US e ES só o título, o resumo e as habilidades traduzidos.
 const CAMPOS: CampoForm[] = [
-  { chave: 'nome', rotulo: 'Nome completo', tipo: 'texto', obrigatorio: true, placeholder: 'Como aparece no currículo' },
-  { chave: 'titulo', rotulo: 'Título profissional', tipo: 'texto', placeholder: 'Ex.: Desenvolvedor Mobile' },
-  { chave: 'resumo', rotulo: 'Resumo', tipo: 'multilinha', placeholder: 'Quem você é, o que faz e onde quer chegar (ideal: 150+ caracteres)' },
-  { chave: 'email', rotulo: 'E-mail', tipo: 'texto' },
-  { chave: 'telefone', rotulo: 'Telefone', tipo: 'texto' },
-  { chave: 'cidade', rotulo: 'Cidade', tipo: 'texto', placeholder: 'Ex.: São Paulo, SP' },
-  { chave: 'linkedin', rotulo: 'LinkedIn', tipo: 'texto', placeholder: 'linkedin.com/in/seu-nome' },
-  { chave: 'github', rotulo: 'GitHub', tipo: 'texto', placeholder: 'github.com/seu-usuario' },
-  { chave: 'portfolio', rotulo: 'Portfólio ou site', tipo: 'texto' },
-  { chave: 'habilidades', rotulo: 'Habilidades', tipo: 'multilinha', placeholder: 'Separe por vírgula: React Native, TypeScript, Firebase' },
+  CAMPO_VER_IDIOMA,
+  { chave: 'nome', rotulo: 'Nome completo', tipo: 'texto', placeholder: 'Como aparece no currículo', ocultoSe: ocultoSeNaoPt },
+  { chave: 'titulo', rotulo: 'Título profissional', tipo: 'texto', placeholder: 'Ex.: Desenvolvedor Mobile', ocultoSe: ocultoSeNaoPt },
+  { chave: 'titulo_en', rotulo: 'Título profissional (inglês)', tipo: 'texto', ocultoSe: ocultoSeNaoEn },
+  { chave: 'titulo_es', rotulo: 'Título profissional (espanhol)', tipo: 'texto', ocultoSe: ocultoSeNaoEs },
+  { chave: 'resumo', rotulo: 'Resumo', tipo: 'multilinha', placeholder: 'Quem você é, o que faz e onde quer chegar (ideal: 150+ caracteres)', ocultoSe: ocultoSeNaoPt },
+  { chave: 'resumo_en', rotulo: 'Resumo (inglês)', tipo: 'multilinha', ocultoSe: ocultoSeNaoEn },
+  { chave: 'resumo_es', rotulo: 'Resumo (espanhol)', tipo: 'multilinha', ocultoSe: ocultoSeNaoEs },
+  { chave: 'email', rotulo: 'E-mail', tipo: 'texto', ocultoSe: ocultoSeNaoPt },
+  { chave: 'telefone', rotulo: 'Telefone', tipo: 'texto', ocultoSe: ocultoSeNaoPt },
+  { chave: 'cidade', rotulo: 'Cidade', tipo: 'texto', placeholder: 'Ex.: São Paulo, SP', ocultoSe: ocultoSeNaoPt },
+  { chave: 'linkedin', rotulo: 'LinkedIn', tipo: 'texto', placeholder: 'linkedin.com/in/seu-nome', ocultoSe: ocultoSeNaoPt },
+  { chave: 'github', rotulo: 'GitHub', tipo: 'texto', placeholder: 'github.com/seu-usuario', ocultoSe: ocultoSeNaoPt },
+  { chave: 'portfolio', rotulo: 'Portfólio ou site', tipo: 'texto', ocultoSe: ocultoSeNaoPt },
+  { chave: 'habilidades', rotulo: 'Habilidades', tipo: 'multilinha', placeholder: 'Separe por vírgula: React Native, TypeScript, Firebase', ocultoSe: ocultoSeNaoPt },
+  { chave: 'habilidades_en', rotulo: 'Habilidades (inglês)', tipo: 'multilinha', placeholder: 'Separadas por vírgula', ocultoSe: ocultoSeNaoEn },
+  { chave: 'habilidades_es', rotulo: 'Habilidades (espanhol)', tipo: 'multilinha', placeholder: 'Separadas por vírgula', ocultoSe: ocultoSeNaoEs },
 ];
 
 // Aba "Perfil": dados do currículo e do LinkedIn, com o checklist do que falta.
@@ -48,18 +57,28 @@ export default function PerfilScreen() {
     [perfil, experiencias, formacoes],
   );
 
+  const validar = (v: Record<string, string>) =>
+    v.nome?.trim() ? null : 'Informe o nome completo (na visão PT-BR).';
+
   const salvar = async (v: Record<string, string>) => {
+    const t = (c: string) => (v[c] ?? '').trim();
     await fs.salvarPerfil({
-      nome: v.nome.trim(),
-      titulo: v.titulo.trim(),
-      resumo: v.resumo.trim(),
-      email: v.email.trim(),
-      telefone: v.telefone.trim(),
-      cidade: v.cidade.trim(),
-      linkedin: v.linkedin.trim(),
-      github: v.github.trim(),
-      portfolio: v.portfolio.trim(),
-      habilidades: v.habilidades.trim(),
+      nome: t('nome'),
+      titulo: t('titulo'),
+      resumo: t('resumo'),
+      email: t('email'),
+      telefone: t('telefone'),
+      cidade: t('cidade'),
+      linkedin: t('linkedin'),
+      github: t('github'),
+      portfolio: t('portfolio'),
+      habilidades: t('habilidades'),
+      titulo_en: t('titulo_en'),
+      titulo_es: t('titulo_es'),
+      resumo_en: t('resumo_en'),
+      resumo_es: t('resumo_es'),
+      habilidades_en: t('habilidades_en'),
+      habilidades_es: t('habilidades_es'),
     });
     setAberto(false);
   };
@@ -172,7 +191,8 @@ export default function PerfilScreen() {
         visivel={aberto}
         titulo="Editar perfil"
         campos={CAMPOS}
-        inicial={perfil ? { ...perfil } : undefined}
+        inicial={{ ...(perfil ?? {}), ver: 'PT-BR' } as Record<string, string>}
+        validar={validar}
         onSalvar={salvar}
         onFechar={() => setAberto(false)}
       />

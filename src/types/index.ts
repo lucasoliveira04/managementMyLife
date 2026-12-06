@@ -54,6 +54,13 @@ export interface Perfil {
   github: string;
   portfolio: string;
   habilidades: string; // separadas por virgula
+  // traducoes (opcionais): usadas no curriculo e na carta em ingles/espanhol
+  titulo_en?: string;
+  titulo_es?: string;
+  resumo_en?: string;
+  resumo_es?: string;
+  habilidades_en?: string;
+  habilidades_es?: string;
 }
 
 export interface Experiencia {
@@ -66,6 +73,10 @@ export interface Experiencia {
   fim: string | null; // "AAAA-MM"; null quando e o trabalho atual
   atual: boolean;
   descricao: string; // uma entrega por linha
+  cargo_en?: string;
+  cargo_es?: string;
+  descricao_en?: string;
+  descricao_es?: string;
 }
 
 export interface Formacao {
@@ -77,4 +88,13 @@ export interface Formacao {
   fim: string | null; // "AAAA-MM" (conclusao ou previsao)
   concluido: boolean;
   link: string; // credencial/certificado
+  titulo_en?: string;
+  titulo_es?: string;
+}
+
+/** Modelo da carta de apresentacao, um texto por idioma, com {{empresa}}, {{vaga}} e {{destinatario}}. */
+export interface Carta {
+  texto_pt?: string;
+  texto_en?: string;
+  texto_es?: string;
 }

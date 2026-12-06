@@ -1,6 +1,5 @@
 import type { Experiencia, Formacao, Perfil } from '../types';
-
-const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+import { emIdioma, textosDe, traduzirTipo, type Idioma } from './idiomas';
 
 export const TIPOS_EXPERIENCIA = ['CLT', 'PJ', 'Estágio', 'Freelance', 'Voluntário', 'Outro'];
 export const TIPOS_ACADEMICOS = ['Graduação', 'Pós-graduação', 'Técnico'];
@@ -26,10 +25,10 @@ export function textoParaMes(texto: string): string | null {
   return m ? `${m[2]}-${m[1]}` : null;
 }
 
-/** "2023-03" -> "mar/2023" */
-export function rotuloMesCurto(mes: string): string {
+/** "2023-03" -> "mar/2023" (pt), "Mar/2023" (en), "mar/2023" (es) */
+export function rotuloMesCurto(mes: string, idioma: Idioma = 'pt'): string {
   const [a, m] = mes.split('-').map(Number);
-  return `${MESES[m - 1]}/${a}`;
+  return `${textosDe(idioma).mesesCurtos[m - 1]}/${a}`;
 }
 
 /** Meses entre duas datas, contando os dois extremos (mar a mar = 1 mes). */
@@ -39,14 +38,15 @@ export function mesesEntre(inicio: string, fim: string): number {
   return (af - ai) * 12 + (mf - mi) + 1;
 }
 
-/** "1 ano e 9 meses", "5 meses", "2 anos". */
-export function duracaoTexto(totalMeses: number): string {
+/** "1 ano e 9 meses", "5 meses", "2 anos" (e equivalentes em ingles e espanhol). */
+export function duracaoTexto(totalMeses: number, idioma: Idioma = 'pt'): string {
+  const t = textosDe(idioma);
   const n = Math.max(totalMeses, 1);
   const anos = Math.floor(n / 12);
   const meses = n % 12;
-  const a = anos ? `${anos} ${anos === 1 ? 'ano' : 'anos'}` : '';
-  const m = meses ? `${meses} ${meses === 1 ? 'mês' : 'meses'}` : '';
-  return a && m ? `${a} e ${m}` : a || m;
+  const a = anos ? `${anos} ${anos === 1 ? t.ano : t.anos}` : '';
+  const m = meses ? `${meses} ${meses === 1 ? t.mes : t.meses}` : '';
+  return a && m ? `${a} ${t.e} ${m}` : a || m;
 }
 
 /** "mar/2023 – atual · 1 ano e 9 meses" */
@@ -55,12 +55,14 @@ export function rotuloPeriodo(
   fim: string | null,
   atual: boolean,
   hoje: string,
+  idioma: Idioma = 'pt',
 ): string {
   if (!inicio && !fim) return '';
-  if (!inicio) return fim ? rotuloMesCurto(fim) : '';
+  if (!inicio) return fim ? rotuloMesCurto(fim, idioma) : '';
   const ate = atual ? hoje : fim;
-  const duracao = ate ? ` · ${duracaoTexto(mesesEntre(inicio, ate))}` : '';
-  return `${rotuloMesCurto(inicio)} – ${atual ? 'atual' : fim ? rotuloMesCurto(fim) : '?'}${duracao}`;
+  const duracao = ate ? ` · ${duracaoTexto(mesesEntre(inicio, ate), idioma)}` : '';
+  const fimTxt = atual ? textosDe(idioma).atual : fim ? rotuloMesCurto(fim, idioma) : '?';
+  return `${rotuloMesCurto(inicio, idioma)} – ${fimTxt}${duracao}`;
 }
 
 // ---------- ordenacao ----------
@@ -144,14 +146,91 @@ export function completudePerfil(
   return { itens, percentual: itens.filter((i) => i.ok).length / itens.length };
 }
 
-// ---------- curriculo em texto ----------
+// ---------- curriculo (estrutura + texto) ----------
 
-function linhaFormacao(f: Formacao): string {
-  const periodo = f.inicio || f.fim
-    ? ` (${f.inicio ? rotuloMesCurto(f.inicio) : ''}${f.inicio && f.fim ? ' – ' : ''}${f.fim ? rotuloMesCurto(f.fim) : ''}${f.concluido ? '' : ', em andamento'})`
-    : f.concluido ? '' : ' (em andamento)';
+export interface ItemExperienciaDoc {
+  topo: string; // "Cargo — Empresa (Tipo)"
+  periodo: string; // "mar/2023 – atual · 1 ano · Local"
+  entregas: string[];
+}
+
+export interface ItemFormacaoDoc {
+  texto: string; // "Titulo — Instituicao (periodo)"
+  link: string;
+}
+
+/** O curriculo ja no idioma escolhido, em partes, para virar texto ou PDF. */
+export interface DocCurriculo {
+  nome: string;
+  titulo: string;
+  contato: string; // "email · telefone · cidade"
+  links: { rotulo: string; url: string }[];
+  resumo: string;
+  experiencias: ItemExperienciaDoc[];
+  academica: ItemFormacaoDoc[];
+  cursos: ItemFormacaoDoc[];
+  idiomas: ItemFormacaoDoc[];
+  habilidades: string[];
+}
+
+function itemFormacao(f: Formacao, idioma: Idioma): ItemFormacaoDoc {
+  const t = textosDe(idioma);
+  const titulo = emIdioma(f, 'titulo', idioma);
   const inst = f.instituicao.trim() ? ` — ${f.instituicao.trim()}` : '';
-  return `• ${f.titulo}${inst}${periodo}${f.link ? `\n  ${f.link}` : ''}`;
+  let periodo = '';
+  if (f.inicio || f.fim) {
+    const ini = f.inicio ? rotuloMesCurto(f.inicio, idioma) : '';
+    const fim = f.fim ? rotuloMesCurto(f.fim, idioma) : '';
+    periodo = ` (${ini}${ini && fim ? ' – ' : ''}${fim}${f.concluido ? '' : `, ${t.emAndamento}`})`;
+  } else if (!f.concluido) {
+    periodo = ` (${t.emAndamento})`;
+  }
+  return { texto: `${titulo}${inst}${periodo}`, link: f.link };
+}
+
+export function estruturarCurriculo(
+  perfil: Perfil,
+  experiencias: Experiencia[],
+  formacoes: Formacao[],
+  hoje: string,
+  idioma: Idioma = 'pt',
+): DocCurriculo {
+  const t = textosDe(idioma);
+
+  const links = [
+    perfil.linkedin && { rotulo: 'LinkedIn', url: normalizarUrl(perfil.linkedin) },
+    perfil.github && { rotulo: 'GitHub', url: normalizarUrl(perfil.github) },
+    perfil.portfolio && { rotulo: t.portfolio, url: normalizarUrl(perfil.portfolio) },
+  ].filter(Boolean) as { rotulo: string; url: string }[];
+
+  const itensExp = ordenarExperiencias(experiencias).map((e) => {
+    const tipo = e.tipo ? ` (${traduzirTipo(e.tipo, idioma)})` : '';
+    const periodo = [rotuloPeriodo(e.inicio, e.fim, e.atual, hoje, idioma), e.local]
+      .filter(Boolean)
+      .join(' · ');
+    return {
+      topo: `${emIdioma(e, 'cargo', idioma)} — ${e.empresa}${tipo}`,
+      periodo,
+      entregas: linhasDeDescricao(emIdioma(e, 'descricao', idioma)),
+    };
+  });
+
+  const ordenadas = ordenarFormacoes(formacoes);
+  const doTipo = (tipos: string[]) =>
+    ordenadas.filter((f) => tipos.includes(f.tipo)).map((f) => itemFormacao(f, idioma));
+
+  return {
+    nome: perfil.nome.trim(),
+    titulo: emIdioma(perfil, 'titulo', idioma).trim(),
+    contato: [perfil.email, perfil.telefone, perfil.cidade].map((x) => x.trim()).filter(Boolean).join(' · '),
+    links,
+    resumo: emIdioma(perfil, 'resumo', idioma).trim(),
+    experiencias: itensExp,
+    academica: doTipo(TIPOS_ACADEMICOS),
+    cursos: doTipo(['Curso', 'Certificação']),
+    idiomas: doTipo(['Idioma']),
+    habilidades: habilidadesDe(emIdioma(perfil, 'habilidades', idioma)),
+  };
 }
 
 /** Monta o curriculo em texto puro, pronto para compartilhar ou colar. */
@@ -160,41 +239,60 @@ export function montarCurriculo(
   experiencias: Experiencia[],
   formacoes: Formacao[],
   hoje: string,
+  idioma: Idioma = 'pt',
 ): string {
+  const d = estruturarCurriculo(perfil, experiencias, formacoes, hoje, idioma);
+  const t = textosDe(idioma);
+  const linhaForm = (f: ItemFormacaoDoc) => `• ${f.texto}${f.link ? `\n  ${f.link}` : ''}`;
+
   const blocos: string[] = [];
-
-  const cabecalho = [perfil.nome.trim().toUpperCase(), perfil.titulo.trim()];
-  const contato = [perfil.email, perfil.telefone, perfil.cidade].map((x) => x.trim()).filter(Boolean).join(' · ');
-  const links = [
-    perfil.linkedin && `LinkedIn: ${normalizarUrl(perfil.linkedin)}`,
-    perfil.github && `GitHub: ${normalizarUrl(perfil.github)}`,
-    perfil.portfolio && `Portfólio: ${normalizarUrl(perfil.portfolio)}`,
-  ].filter(Boolean) as string[];
-  blocos.push([...cabecalho, contato, ...links].filter(Boolean).join('\n'));
-
-  if (perfil.resumo.trim()) blocos.push(`RESUMO\n${perfil.resumo.trim()}`);
-
-  if (experiencias.length) {
-    const itens = ordenarExperiencias(experiencias).map((e) => {
-      const topo = `${e.cargo} — ${e.empresa}${e.tipo ? ` (${e.tipo})` : ''}`;
-      const periodo = rotuloPeriodo(e.inicio, e.fim, e.atual, hoje);
-      const local = e.local ? `${e.local}` : '';
-      const entregas = linhasDeDescricao(e.descricao).map((l) => `• ${l}`);
-      return [topo, [periodo, local].filter(Boolean).join(' · '), ...entregas].filter(Boolean).join('\n');
-    });
-    blocos.push(`EXPERIÊNCIA PROFISSIONAL\n${itens.join('\n\n')}`);
+  blocos.push(
+    [
+      d.nome.toUpperCase(),
+      d.titulo,
+      d.contato,
+      ...d.links.map((l) => `${l.rotulo}: ${l.url}`),
+    ]
+      .filter(Boolean)
+      .join('\n'),
+  );
+  if (d.resumo) blocos.push(`${t.resumo}\n${d.resumo}`);
+  if (d.experiencias.length) {
+    const itens = d.experiencias.map((e) =>
+      [e.topo, e.periodo, ...e.entregas.map((l) => `• ${l}`)].filter(Boolean).join('\n'),
+    );
+    blocos.push(`${t.experiencia}\n${itens.join('\n\n')}`);
   }
-
-  const ordenadas = ordenarFormacoes(formacoes);
-  const academicas = ordenadas.filter((f) => TIPOS_ACADEMICOS.includes(f.tipo));
-  const cursos = ordenadas.filter((f) => f.tipo === 'Curso' || f.tipo === 'Certificação');
-  const idiomas = ordenadas.filter((f) => f.tipo === 'Idioma');
-  if (academicas.length) blocos.push(`FORMAÇÃO ACADÊMICA\n${academicas.map(linhaFormacao).join('\n')}`);
-  if (cursos.length) blocos.push(`CURSOS E CERTIFICAÇÕES\n${cursos.map(linhaFormacao).join('\n')}`);
-  if (idiomas.length) blocos.push(`IDIOMAS\n${idiomas.map(linhaFormacao).join('\n')}`);
-
-  const habilidades = habilidadesDe(perfil.habilidades);
-  if (habilidades.length) blocos.push(`HABILIDADES\n${habilidades.join(' · ')}`);
-
+  if (d.academica.length) blocos.push(`${t.formacaoAcademica}\n${d.academica.map(linhaForm).join('\n')}`);
+  if (d.cursos.length) blocos.push(`${t.cursos}\n${d.cursos.map(linhaForm).join('\n')}`);
+  if (d.idiomas.length) blocos.push(`${t.idiomas}\n${d.idiomas.map(linhaForm).join('\n')}`);
+  if (d.habilidades.length) blocos.push(`${t.habilidades}\n${d.habilidades.join(' · ')}`);
   return blocos.join('\n\n');
+}
+
+/**
+ * O que ainda está sem tradução no idioma escolhido (nesses itens o documento usa o
+ * português). Devolve rótulos como ["título", "resumo", "2 experiências"].
+ */
+export function traducoesFaltando(
+  perfil: Perfil,
+  experiencias: Experiencia[],
+  formacoes: Formacao[],
+  idioma: Idioma,
+): string[] {
+  if (idioma === 'pt') return [];
+  // "tem tradução" = o campo `campo_en` / `campo_es` existe e não está vazio
+  const tem = (obj: object, campo: string): boolean => {
+    const v = (obj as Record<string, unknown>)[`${campo}_${idioma}`];
+    return typeof v === 'string' && v.trim() !== '';
+  };
+  const r: string[] = [];
+  if (perfil.titulo.trim() && !tem(perfil, 'titulo')) r.push('título');
+  if (perfil.resumo.trim() && !tem(perfil, 'resumo')) r.push('resumo');
+  if (perfil.habilidades.trim() && !tem(perfil, 'habilidades')) r.push('habilidades');
+  const exp = experiencias.filter((e) => !tem(e, 'cargo') || (e.descricao.trim() && !tem(e, 'descricao'))).length;
+  if (exp) r.push(`${exp} ${exp === 1 ? 'experiência' : 'experiências'}`);
+  const form = formacoes.filter((f) => !tem(f, 'titulo')).length;
+  if (form) r.push(`${form} ${form === 1 ? 'formação' : 'formações'}`);
+  return r;
 }

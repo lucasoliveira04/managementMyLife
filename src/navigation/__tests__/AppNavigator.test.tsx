@@ -33,10 +33,15 @@ jest.mock('../../services/firestore', () => {
     },
     ouvirExperiencias: ouvir,
     ouvirFormacoes: ouvir,
+    ouvirCarta: (cb: (c: object) => void) => {
+      cb({});
+      return () => {};
+    },
     salvarPerfil: jest.fn(),
     testarConexao: jest.fn(),
   };
 });
+jest.mock('../../services/pdf', () => ({ baixarPdf: jest.fn() }));
 jest.mock('expo-updates', () => ({ isEnabled: false, updateId: null, channel: null }));
 // Os icones dependem de fontes nativas; aqui basta um componente vazio.
 jest.mock('@expo/vector-icons', () => ({ Ionicons: () => null }));
@@ -100,7 +105,9 @@ describe('AppNavigator', () => {
     fireEvent.press(screen.getByLabelText('Formação'));
     expect(screen.getByText('Graduação, cursos, certificações e idiomas')).toBeTruthy();
     fireEvent.press(screen.getByLabelText('Currículo'));
-    expect(screen.getByText('Tudo organizado num texto, pronto para usar')).toBeTruthy();
+    expect(screen.getByText('Tudo organizado, pronto para baixar ou compartilhar')).toBeTruthy();
+    fireEvent.press(screen.getByLabelText('Carta'));
+    expect(screen.getByText('Carta de apresentação pronta para a vaga')).toBeTruthy();
 
     fireEvent.press(screen.getByLabelText('Voltar para o início'));
     expect(screen.getByText('O que você quer acompanhar?')).toBeTruthy();

@@ -13,6 +13,7 @@ import {
   rotuloMesCurto,
   rotuloPeriodo,
   textoParaMes,
+  traducoesFaltando,
 } from '../carreira';
 import type { Experiencia, Formacao, Perfil } from '../../types';
 
@@ -199,5 +200,35 @@ describe('montarCurriculo', () => {
   it('omite as secoes sem conteudo', () => {
     const so = montarCurriculo({ ...perfilVazio, nome: 'Fulano' }, [], [], '2026-12');
     expect(so).toBe('FULANO');
+  });
+});
+
+describe('traducoesFaltando', () => {
+  const base = { ...perfil, titulo_en: 'Mobile Developer' };
+  const e1 = exp('a', { cargo_en: 'Dev', descricao_en: 'Did things' });
+  const e2 = exp('b'); // sem traducao
+  const f1 = form('a', { titulo_en: 'Information Systems' });
+  const f2 = form('b');
+
+  it('em portugues nunca falta nada', () => {
+    expect(traducoesFaltando(perfilVazio, [e2], [f2], 'pt')).toEqual([]);
+  });
+
+  it('lista o que está sem tradução no idioma escolhido', () => {
+    expect(traducoesFaltando(base, [e1, e2], [f1, f2], 'en')).toEqual([
+      'resumo', 'habilidades', '1 experiência', '1 formação',
+    ]);
+  });
+
+  it('as traduções de outro idioma não contam', () => {
+    expect(traducoesFaltando(base, [e1], [f1], 'es')).toEqual([
+      'título', 'resumo', 'habilidades', '1 experiência', '1 formação',
+    ]);
+  });
+
+  it('não cobra tradução do que está vazio e fica sem pendências quando tudo existe', () => {
+    const completo = { ...base, resumo_en: 'x', habilidades_en: 'y' };
+    expect(traducoesFaltando(completo, [e1], [f1], 'en')).toEqual([]);
+    expect(traducoesFaltando({ ...perfilVazio, nome: 'Fulano' }, [], [], 'en')).toEqual([]);
   });
 });

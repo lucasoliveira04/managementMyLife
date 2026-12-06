@@ -21,6 +21,7 @@ import type {
   Experiencia,
   Fonte,
   Formacao,
+  Carta,
   Lancamento,
   Perfil,
   ReservaManual,
@@ -203,3 +204,9 @@ export const adicionarFormacao = (f: Omit<Formacao, 'id'>) => addDoc(col('formac
 export const atualizarFormacao = (id: string, f: Partial<Omit<Formacao, 'id'>>) =>
   updateDoc(ref('formacoes', id), f);
 export const removerFormacao = (id: string) => deleteDoc(ref('formacoes', id));
+
+// ---- Carreira: modelo da carta de apresentacao (um texto por idioma) ----
+export const ouvirCarta = (cb: (c: Carta) => void, onErro?: Erro) =>
+  onSnapshot(ref('carreira', 'carta'), (s) => cb((s.data() as Carta) ?? {}), onErro);
+
+export const salvarCarta = (c: Partial<Carta>) => setDoc(ref('carreira', 'carta'), c, { merge: true });
