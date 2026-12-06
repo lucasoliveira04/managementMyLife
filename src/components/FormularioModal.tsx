@@ -9,7 +9,7 @@ import {
   Text,
   View,
 } from 'react-native';
-import { cores } from '../theme';
+import { criarEstilos } from '../theme';
 import { parseBRL } from '../utils/money';
 import { Botao, Campo } from './ui';
 
@@ -47,6 +47,7 @@ export default function FormularioModal({
   bloqueioExcluir,
   onFechar,
 }: Props) {
+  const s = useEstilos();
   const [valores, setValores] = useState<Record<string, string>>({});
   const [erro, setErro] = useState('');
   const [salvando, setSalvando] = useState(false);
@@ -134,23 +135,25 @@ export default function FormularioModal({
   );
 }
 
-const s = StyleSheet.create({
-  fundo: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.4)' },
-  toque: { flex: 1 },
-  folha: {
-    backgroundColor: cores.bg,
-    borderTopLeftRadius: 20,
-    borderTopRightRadius: 20,
-    padding: 20,
-    maxHeight: '90%',
-    width: '100%',
-    maxWidth: 520,
-    alignSelf: 'center',
-  },
-  titulo: { fontSize: 20, fontWeight: '800', color: cores.texto, marginBottom: 16 },
-  erro: { color: cores.ruim, marginVertical: 8, fontSize: 14 },
-  excluir: { alignItems: 'center', paddingVertical: 14 },
-  excluirTxt: { color: cores.ruim, fontWeight: '700' },
-  confirmaTxt: { color: cores.texto, marginBottom: 8, fontSize: 14 },
-  bloqueio: { color: cores.suave, fontSize: 13, textAlign: 'center', marginTop: 12 },
-});
+const useEstilos = criarEstilos((cores) =>
+  StyleSheet.create({
+    fundo: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.4)' },
+    toque: { flex: 1 },
+    folha: {
+      backgroundColor: cores.bg,
+      borderTopLeftRadius: 20,
+      borderTopRightRadius: 20,
+      padding: 20,
+      maxHeight: '90%',
+      width: '100%',
+      maxWidth: 520,
+      alignSelf: 'center',
+    },
+    titulo: { fontSize: 20, fontWeight: '800', color: cores.texto, marginBottom: 16 },
+    erro: { color: cores.ruim, marginVertical: 8, fontSize: 14 },
+    excluir: { alignItems: 'center', paddingVertical: 14 },
+    excluirTxt: { color: cores.ruim, fontWeight: '700' },
+    confirmaTxt: { color: cores.texto, marginBottom: 8, fontSize: 14 },
+    bloqueio: { color: cores.suave, fontSize: 13, textAlign: 'center', marginTop: 12 },
+  }),
+);

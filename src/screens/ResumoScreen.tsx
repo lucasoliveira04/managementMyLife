@@ -7,7 +7,7 @@ import type { Fonte, Lancamento, ReservaManual } from '../types';
 import { resumosPorMes, totalGuardado, ultimosLancamentos } from '../utils/calc';
 import { formatBRL, formatPct } from '../utils/money';
 import { mesAtual, rotuloMes } from '../utils/mes';
-import { cores } from '../theme';
+import { criarEstilos, useCores } from '../theme';
 
 interface Props {
   /** Abre a aba Mês no mês escolhido. */
@@ -18,6 +18,8 @@ const MESES_NO_GRAFICO = 6;
 
 // Resumo financeiro: nao mostra um mes so, e sim o panorama de todos os lancamentos.
 export default function ResumoScreen({ onAbrirMes }: Props) {
+  const s = useEstilos();
+  const cores = useCores();
   const [fontes, setFontes] = useState<Fonte[] | null>(null);
   const [lancs, setLancs] = useState<Lancamento[] | null>(null);
   const [manuais, setManuais] = useState<ReservaManual[]>([]);
@@ -122,22 +124,24 @@ export default function ResumoScreen({ onAbrirMes }: Props) {
   );
 }
 
-const s = StyleSheet.create({
-  erro: { color: cores.ruim, marginBottom: 12, fontSize: 14 },
-  suave: { color: cores.suave, fontSize: 12, marginTop: 2 },
-  texto: { color: cores.suave, fontSize: 14, lineHeight: 20 },
-  mes: { paddingVertical: 8, borderRadius: 8 },
-  mesTopo: { flexDirection: 'row', justifyContent: 'space-between' },
-  mesNome: { color: cores.texto, fontWeight: '700', fontSize: 14 },
-  mesValor: { color: cores.texto, fontWeight: '600', fontSize: 14 },
-  item: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingVertical: 10,
-    gap: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: cores.borda,
-  },
-  itemNome: { color: cores.texto, fontSize: 15, fontWeight: '600' },
-  itemValor: { color: cores.texto, fontSize: 15, fontWeight: '700' },
-});
+const useEstilos = criarEstilos((cores) =>
+  StyleSheet.create({
+    erro: { color: cores.ruim, marginBottom: 12, fontSize: 14 },
+    suave: { color: cores.suave, fontSize: 12, marginTop: 2 },
+    texto: { color: cores.suave, fontSize: 14, lineHeight: 20 },
+    mes: { paddingVertical: 8, borderRadius: 8 },
+    mesTopo: { flexDirection: 'row', justifyContent: 'space-between' },
+    mesNome: { color: cores.texto, fontWeight: '700', fontSize: 14 },
+    mesValor: { color: cores.texto, fontWeight: '600', fontSize: 14 },
+    item: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      paddingVertical: 10,
+      gap: 12,
+      borderBottomWidth: 1,
+      borderBottomColor: cores.borda,
+    },
+    itemNome: { color: cores.texto, fontSize: 15, fontWeight: '600' },
+    itemValor: { color: cores.texto, fontSize: 15, fontWeight: '700' },
+  }),
+);

@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { autenticar } from '../services/biometria';
 
+import { criarEstilos } from '../theme';
 interface Props {
   onDesbloquear: () => void;
   onUsarSecret: () => void;
@@ -9,6 +10,7 @@ interface Props {
 
 /** App aberto com a sessao salva e digital ativa: pede a digital antes de mostrar o app. */
 export default function BloqueioScreen({ onDesbloquear, onUsarSecret }: Props) {
+  const s = useEstilos();
   const [falhou, setFalhou] = useState(false);
 
   const pedir = useCallback(async () => {
@@ -36,13 +38,15 @@ export default function BloqueioScreen({ onDesbloquear, onUsarSecret }: Props) {
   );
 }
 
-const s = StyleSheet.create({
-  tela: { flex: 1, backgroundColor: '#F4F6FA', alignItems: 'center', justifyContent: 'center', padding: 24 },
-  icone: { fontSize: 48, marginBottom: 8 },
-  titulo: { fontSize: 26, fontWeight: '800', color: '#1B2430' },
-  texto: { fontSize: 14, color: '#6B7686', marginTop: 6, marginBottom: 24, textAlign: 'center' },
-  botao: { backgroundColor: '#2F6FED', borderRadius: 10, paddingHorizontal: 28, paddingVertical: 13 },
-  botaoTexto: { color: '#fff', fontWeight: '700', fontSize: 15 },
-  link: { paddingVertical: 16 },
-  linkTexto: { color: '#2F6FED', fontWeight: '600' },
-});
+const useEstilos = criarEstilos((cores) =>
+  StyleSheet.create({
+    tela: { flex: 1, backgroundColor: cores.bg, alignItems: 'center', justifyContent: 'center', padding: 24 },
+    icone: { fontSize: 48, marginBottom: 8 },
+    titulo: { fontSize: 26, fontWeight: '800', color: cores.texto },
+    texto: { fontSize: 14, color: cores.suave, marginTop: 6, marginBottom: 24, textAlign: 'center' },
+    botao: { backgroundColor: cores.primaria, borderRadius: 10, paddingHorizontal: 28, paddingVertical: 13 },
+    botaoTexto: { color: '#fff', fontWeight: '700', fontSize: 15 },
+    link: { paddingVertical: 16 },
+    linkTexto: { color: cores.primaria, fontWeight: '600' },
+  }),
+);

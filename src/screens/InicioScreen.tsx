@@ -2,7 +2,7 @@ import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import TelaBase from '../components/TelaBase';
-import { cores } from '../theme';
+import { criarEstilos, useCores } from '../theme';
 import { dataPorExtenso, saudacao } from '../utils/saudacao';
 
 type IconeNome = React.ComponentProps<typeof Ionicons>['name'];
@@ -21,6 +21,8 @@ export default function InicioScreen({
   onAbrirAFazeres,
   onAbrirConfig,
 }: Props) {
+  const s = useEstilos();
+  const cores = useCores();
   return (
     <TelaBase
       titulo={saudacao()}
@@ -57,7 +59,7 @@ export default function InicioScreen({
         icone="briefcase"
         titulo="Carreira"
         descricao="Em breve"
-        cor="#7A4FE0"
+        cor={cores.carreira}
         onPress={onAbrirCarreira}
         emBreve
       />
@@ -80,6 +82,8 @@ function Opcao({
   onPress: () => void;
   emBreve?: boolean;
 }) {
+  const s = useEstilos();
+  const cores = useCores();
   return (
     <Pressable
       onPress={onPress}
@@ -106,24 +110,26 @@ function Opcao({
   );
 }
 
-const s = StyleSheet.create({
-  engrenagem: { padding: 4 },
-  pergunta: { fontSize: 15, color: cores.suave, marginBottom: 12 },
-  opcao: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 14,
-    backgroundColor: cores.card,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: cores.borda,
-    padding: 18,
-    marginBottom: 14,
-  },
-  icone: { width: 56, height: 56, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
-  tituloLinha: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  opcaoTitulo: { fontSize: 19, fontWeight: '800', color: cores.texto },
-  opcaoDescricao: { fontSize: 13, color: cores.suave, marginTop: 3, lineHeight: 18 },
-  selo: { backgroundColor: '#EFE8FC', borderRadius: 10, paddingHorizontal: 8, paddingVertical: 2 },
-  seloTexto: { color: '#7A4FE0', fontSize: 11, fontWeight: '700' },
-});
+const useEstilos = criarEstilos((cores) =>
+  StyleSheet.create({
+    engrenagem: { padding: 4 },
+    pergunta: { fontSize: 15, color: cores.suave, marginBottom: 12 },
+    opcao: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 14,
+      backgroundColor: cores.card,
+      borderRadius: 16,
+      borderWidth: 1,
+      borderColor: cores.borda,
+      padding: 18,
+      marginBottom: 14,
+    },
+    icone: { width: 56, height: 56, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
+    tituloLinha: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+    opcaoTitulo: { fontSize: 19, fontWeight: '800', color: cores.texto },
+    opcaoDescricao: { fontSize: 13, color: cores.suave, marginTop: 3, lineHeight: 18 },
+    selo: { backgroundColor: cores.seloFundo, borderRadius: 10, paddingHorizontal: 8, paddingVertical: 2 },
+    seloTexto: { color: cores.seloTexto, fontSize: 11, fontWeight: '700' },
+  }),
+);

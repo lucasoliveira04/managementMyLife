@@ -5,6 +5,7 @@ import { StatusBar } from 'expo-status-bar';
 import { signOut } from 'firebase/auth';
 import { auth } from './src/config/firebase';
 import { useAuth } from './src/hooks/useAuth';
+import { ProvedorTema, criarEstilos, useTema } from './src/theme';
 import LoginScreen from './src/screens/LoginScreen';
 import BiometriaOfertaScreen from './src/screens/BiometriaOfertaScreen';
 import BloqueioScreen from './src/screens/BloqueioScreen';
@@ -16,7 +17,18 @@ import {
   desativarBiometria,
 } from './src/services/biometria';
 
+/** Raiz: o tema escolhido (claro/escuro) vale para todo o app. */
 export default function App() {
+  return (
+    <ProvedorTema>
+      <Conteudo />
+    </ProvedorTema>
+  );
+}
+
+function Conteudo() {
+  const s = useEstilos();
+  const { escuro } = useTema();
   const { user, carregando } = useAuth();
 
   // Digital ativa => ao abrir o app com sessao salva, pede a digital antes de mostrar o app.
@@ -103,12 +115,14 @@ export default function App() {
 
   return (
     <SafeAreaProvider>
-      <StatusBar style="dark" />
+      <StatusBar style={escuro ? 'light' : 'dark'} />
       {tela}
     </SafeAreaProvider>
   );
 }
 
-const s = StyleSheet.create({
-  centro: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: '#F4F6FA' },
-});
+const useEstilos = criarEstilos((cores) =>
+  StyleSheet.create({
+    centro: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: cores.bg },
+  }),
+);

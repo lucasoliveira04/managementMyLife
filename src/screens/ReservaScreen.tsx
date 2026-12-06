@@ -9,7 +9,7 @@ import type { Essencial, Lancamento, ReservaManual } from '../types';
 import { aportesPorMes, resumoReserva } from '../utils/calc';
 import { centavosParaTexto, formatBRL, formatPct, parseBRL } from '../utils/money';
 import { mesAtual, rotuloMes } from '../utils/mes';
-import { cores } from '../theme';
+import { criarEstilos, useCores } from '../theme';
 
 const CAMPOS_ESSENCIAL: CampoForm[] = [
   { chave: 'nome', rotulo: 'Item essencial', tipo: 'texto', placeholder: 'Ex.: Internet', obrigatorio: true },
@@ -20,6 +20,8 @@ const fmtMeses = (n: number) => n.toFixed(1).replace('.', ',');
 
 // Aba "Reserva de Emergência" da planilha.
 export default function ReservaScreen() {
+  const s = useEstilos();
+  const cores = useCores();
   const [lancs, setLancs] = useState<Lancamento[] | null>(null);
   const [manuais, setManuais] = useState<ReservaManual[] | null>(null);
   const [essenciais, setEssenciais] = useState<Essencial[] | null>(null);
@@ -249,24 +251,26 @@ export default function ReservaScreen() {
   );
 }
 
-const s = StyleSheet.create({
-  erro: { color: cores.ruim, marginBottom: 10, fontSize: 14 },
-  suave: { color: cores.suave, fontSize: 13, marginTop: 2 },
-  nota: { color: cores.suave, fontSize: 12, marginTop: 8, lineHeight: 17 },
-  cabecalho: { color: cores.suave, fontSize: 12, fontWeight: '700', marginBottom: 4 },
-  chips: { flexDirection: 'row', marginBottom: 6 },
-  aporte: { paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: cores.borda },
-  aporteTopo: { flexDirection: 'row', justifyContent: 'space-between' },
-  manual: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    paddingVertical: 10,
-    borderBottomWidth: 1,
-    borderBottomColor: cores.borda,
-  },
-  itemNome: { color: cores.texto, fontSize: 15, fontWeight: '600' },
-  itemValor: { color: cores.texto, fontSize: 15, fontWeight: '700' },
-  remover: { color: cores.ruim, fontSize: 13, fontWeight: '600' },
-  totalLinha: { borderTopWidth: 1, borderTopColor: cores.borda, paddingTop: 6, marginBottom: 6 },
-});
+const useEstilos = criarEstilos((cores) =>
+  StyleSheet.create({
+    erro: { color: cores.ruim, marginBottom: 10, fontSize: 14 },
+    suave: { color: cores.suave, fontSize: 13, marginTop: 2 },
+    nota: { color: cores.suave, fontSize: 12, marginTop: 8, lineHeight: 17 },
+    cabecalho: { color: cores.suave, fontSize: 12, fontWeight: '700', marginBottom: 4 },
+    chips: { flexDirection: 'row', marginBottom: 6 },
+    aporte: { paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: cores.borda },
+    aporteTopo: { flexDirection: 'row', justifyContent: 'space-between' },
+    manual: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 12,
+      paddingVertical: 10,
+      borderBottomWidth: 1,
+      borderBottomColor: cores.borda,
+    },
+    itemNome: { color: cores.texto, fontSize: 15, fontWeight: '600' },
+    itemValor: { color: cores.texto, fontSize: 15, fontWeight: '700' },
+    remover: { color: cores.ruim, fontSize: 13, fontWeight: '600' },
+    totalLinha: { borderTopWidth: 1, borderTopColor: cores.borda, paddingTop: 6, marginBottom: 6 },
+  }),
+);

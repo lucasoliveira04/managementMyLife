@@ -1,7 +1,7 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { cores } from '../theme';
+import { criarEstilos, useCores } from '../theme';
 
 interface Props {
   rotulo: string;
@@ -13,6 +13,8 @@ interface Props {
 
 /** "‹ rótulo ›" do período mostrado (dia, semana ou mês). */
 export default function NavegadorPeriodo({ rotulo, onAnterior, onProximo, onHoje }: Props) {
+  const s = useEstilos();
+  const cores = useCores();
   return (
     <View style={s.linha}>
       <Pressable onPress={onAnterior} hitSlop={10} accessibilityRole="button" accessibilityLabel="Período anterior">
@@ -30,7 +32,9 @@ export default function NavegadorPeriodo({ rotulo, onAnterior, onProximo, onHoje
   );
 }
 
-const s = StyleSheet.create({
-  linha: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 14 },
-  rotulo: { fontSize: 18, fontWeight: '800', color: cores.texto, textAlign: 'center' },
-});
+const useEstilos = criarEstilos((cores) =>
+  StyleSheet.create({
+    linha: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 14 },
+    rotulo: { fontSize: 18, fontWeight: '800', color: cores.texto, textAlign: 'center' },
+  }),
+);

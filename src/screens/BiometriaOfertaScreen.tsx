@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { criarEstilos } from '../theme';
 interface Props {
   onAtivar: () => Promise<boolean>;
   onDepois: () => void;
@@ -8,6 +9,7 @@ interface Props {
 
 /** Primeira tela depois de logar: oferece ativar o login por digital. */
 export default function BiometriaOfertaScreen({ onAtivar, onDepois }: Props) {
+  const s = useEstilos();
   const [carregando, setCarregando] = useState(false);
   const [erro, setErro] = useState('');
 
@@ -50,30 +52,32 @@ export default function BiometriaOfertaScreen({ onAtivar, onDepois }: Props) {
   );
 }
 
-const s = StyleSheet.create({
-  tela: { flex: 1, backgroundColor: '#F4F6FA', justifyContent: 'center', padding: 24 },
-  caixa: {
-    width: '100%',
-    maxWidth: 420,
-    alignSelf: 'center',
-    backgroundColor: '#fff',
-    borderRadius: 16,
-    padding: 24,
-    borderWidth: 1,
-    borderColor: '#E2E7EF',
-  },
-  icone: { fontSize: 40, marginBottom: 8 },
-  titulo: { fontSize: 22, fontWeight: '800', color: '#1B2430' },
-  texto: { fontSize: 14, color: '#6B7686', marginTop: 8, lineHeight: 20 },
-  erro: { color: '#D64545', marginTop: 12, fontSize: 14 },
-  botao: {
-    backgroundColor: '#2F6FED',
-    borderRadius: 10,
-    paddingVertical: 14,
-    alignItems: 'center',
-    marginTop: 20,
-  },
-  botaoTexto: { color: '#fff', fontSize: 16, fontWeight: '700' },
-  link: { alignItems: 'center', paddingVertical: 14 },
-  linkTexto: { color: '#2F6FED', fontWeight: '600' },
-});
+const useEstilos = criarEstilos((cores) =>
+  StyleSheet.create({
+    tela: { flex: 1, backgroundColor: cores.bg, justifyContent: 'center', padding: 24 },
+    caixa: {
+      width: '100%',
+      maxWidth: 420,
+      alignSelf: 'center',
+      backgroundColor: cores.card,
+      borderRadius: 16,
+      padding: 24,
+      borderWidth: 1,
+      borderColor: cores.borda,
+    },
+    icone: { fontSize: 40, marginBottom: 8 },
+    titulo: { fontSize: 22, fontWeight: '800', color: cores.texto },
+    texto: { fontSize: 14, color: cores.suave, marginTop: 8, lineHeight: 20 },
+    erro: { color: cores.ruim, marginTop: 12, fontSize: 14 },
+    botao: {
+      backgroundColor: cores.primaria,
+      borderRadius: 10,
+      paddingVertical: 14,
+      alignItems: 'center',
+      marginTop: 20,
+    },
+    botaoTexto: { color: '#fff', fontSize: 16, fontWeight: '700' },
+    link: { alignItems: 'center', paddingVertical: 14 },
+    linkTexto: { color: cores.primaria, fontWeight: '600' },
+  }),
+);
