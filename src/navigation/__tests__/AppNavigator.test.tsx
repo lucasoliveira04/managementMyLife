@@ -27,9 +27,21 @@ jest.mock('../../services/firestore', () => {
     atualizarTarefa: jest.fn(),
     adicionarTarefa: jest.fn(),
     removerTarefa: jest.fn(),
+    ouvirPerfil: (cb: (p: object) => void) => {
+      cb({});
+      return () => {};
+    },
+    ouvirExperiencias: ouvir,
+    ouvirFormacoes: ouvir,
+    ouvirCarta: (cb: (c: object) => void) => {
+      cb({});
+      return () => {};
+    },
+    salvarPerfil: jest.fn(),
     testarConexao: jest.fn(),
   };
 });
+jest.mock('../../services/pdf', () => ({ baixarPdf: jest.fn() }));
 jest.mock('expo-updates', () => ({ isEnabled: false, updateId: null, channel: null }));
 // Os icones dependem de fontes nativas; aqui basta um componente vazio.
 jest.mock('@expo/vector-icons', () => ({ Ionicons: () => null }));
@@ -83,11 +95,20 @@ describe('AppNavigator', () => {
     expect(screen.queryByLabelText('Lançamentos')).toBeNull();
   });
 
-  it('Carreira abre a área em construção e volta', () => {
+  it('Carreira abre o perfil com as abas e volta', () => {
     abrir();
     fireEvent.press(screen.getByLabelText('Carreira'));
-    expect(screen.getByText('Acompanhe sua trajetória profissional')).toBeTruthy();
-    expect(screen.getByText('Em construção')).toBeTruthy();
+    expect(screen.getByText('Seus dados para o currículo e o LinkedIn')).toBeTruthy();
+
+    fireEvent.press(screen.getByLabelText('Experiências'));
+    expect(screen.getByText('Seus trabalhos, do mais recente ao mais antigo')).toBeTruthy();
+    fireEvent.press(screen.getByLabelText('Formação'));
+    expect(screen.getByText('Graduação, cursos, certificações e idiomas')).toBeTruthy();
+    fireEvent.press(screen.getByLabelText('Currículo'));
+    expect(screen.getByText('Tudo organizado, pronto para baixar ou compartilhar')).toBeTruthy();
+    fireEvent.press(screen.getByLabelText('Carta'));
+    expect(screen.getByText('Carta de apresentação pronta para a vaga')).toBeTruthy();
+
     fireEvent.press(screen.getByLabelText('Voltar para o início'));
     expect(screen.getByText('O que você quer acompanhar?')).toBeTruthy();
   });

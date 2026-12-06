@@ -41,3 +41,60 @@ export interface Tarefa {
   feita: boolean;
   criadoEm?: string; // ISO
 }
+
+/** Dados do curriculo/LinkedIn (um unico documento por usuario). */
+export interface Perfil {
+  nome: string;
+  titulo: string; // titulo profissional (headline do LinkedIn)
+  resumo: string;
+  email: string;
+  telefone: string;
+  cidade: string;
+  linkedin: string;
+  github: string;
+  portfolio: string;
+  habilidades: string; // separadas por virgula
+  // traducoes (opcionais): usadas no curriculo e na carta em ingles/espanhol
+  titulo_en?: string;
+  titulo_es?: string;
+  resumo_en?: string;
+  resumo_es?: string;
+  habilidades_en?: string;
+  habilidades_es?: string;
+}
+
+export interface Experiencia {
+  id: string;
+  empresa: string;
+  cargo: string;
+  tipo: string; // CLT, PJ, Estagio, Freelance...
+  local: string;
+  inicio: string; // "AAAA-MM"
+  fim: string | null; // "AAAA-MM"; null quando e o trabalho atual
+  atual: boolean;
+  descricao: string; // uma entrega por linha
+  cargo_en?: string;
+  cargo_es?: string;
+  descricao_en?: string;
+  descricao_es?: string;
+}
+
+export interface Formacao {
+  id: string;
+  tipo: string; // Graduacao, Pos-graduacao, Tecnico, Curso, Certificacao, Idioma
+  titulo: string;
+  instituicao: string;
+  inicio: string | null; // "AAAA-MM"
+  fim: string | null; // "AAAA-MM" (conclusao ou previsao)
+  concluido: boolean;
+  link: string; // credencial/certificado
+  titulo_en?: string;
+  titulo_es?: string;
+}
+
+/** Modelo da carta de apresentacao, um texto por idioma, com {{empresa}}, {{vaga}} e {{destinatario}}. */
+export interface Carta {
+  texto_pt?: string;
+  texto_en?: string;
+  texto_es?: string;
+}
