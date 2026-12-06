@@ -6,7 +6,7 @@ import { Botao, Card, Linha } from '../components/ui';
 import * as fs from '../services/firestore';
 import type { Fonte, Lancamento } from '../types';
 import { centavosParaTexto, formatBRL, parseBRL } from '../utils/money';
-import { cores } from '../theme';
+import { criarEstilos, useCores } from '../theme';
 
 const CAMPOS: CampoForm[] = [
   { chave: 'nome', rotulo: 'Descrição', tipo: 'texto', placeholder: 'Ex.: Salário', obrigatorio: true },
@@ -16,6 +16,8 @@ const CAMPOS: CampoForm[] = [
 
 // Aba "Lançamentos" da planilha: receitas e fontes de renda usadas como origem dos gastos.
 export default function LancamentosScreen() {
+  const s = useEstilos();
+  const cores = useCores();
   const [fontes, setFontes] = useState<Fonte[] | null>(null);
   const [lancs, setLancs] = useState<Lancamento[]>([]);
   const [erro, setErro] = useState('');
@@ -126,18 +128,20 @@ export default function LancamentosScreen() {
   );
 }
 
-const s = StyleSheet.create({
-  erro: { color: cores.ruim, marginBottom: 12, fontSize: 14 },
-  suave: { color: cores.suave, fontSize: 13, marginTop: 2 },
-  nota: { color: cores.suave, fontSize: 12, marginTop: 6, lineHeight: 17 },
-  item: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingVertical: 12,
-    gap: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: cores.borda,
-  },
-  itemNome: { color: cores.texto, fontSize: 15, fontWeight: '600' },
-  itemValor: { color: cores.texto, fontSize: 15, fontWeight: '700' },
-});
+const useEstilos = criarEstilos((cores) =>
+  StyleSheet.create({
+    erro: { color: cores.ruim, marginBottom: 12, fontSize: 14 },
+    suave: { color: cores.suave, fontSize: 13, marginTop: 2 },
+    nota: { color: cores.suave, fontSize: 12, marginTop: 6, lineHeight: 17 },
+    item: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      paddingVertical: 12,
+      gap: 12,
+      borderBottomWidth: 1,
+      borderBottomColor: cores.borda,
+    },
+    itemNome: { color: cores.texto, fontSize: 15, fontWeight: '600' },
+    itemValor: { color: cores.texto, fontSize: 15, fontWeight: '700' },
+  }),
+);

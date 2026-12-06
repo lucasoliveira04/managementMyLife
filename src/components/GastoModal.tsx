@@ -12,7 +12,7 @@ import {
 } from 'react-native';
 import type { Fonte, Lancamento } from '../types';
 import { centavosParaTexto, formatBRL, parseBRL } from '../utils/money';
-import { cores } from '../theme';
+import { criarEstilos } from '../theme';
 import { Botao, Campo, Chip } from './ui';
 
 export interface DadosGasto {
@@ -41,6 +41,7 @@ export default function GastoModal({
   onExcluir,
   onFechar,
 }: Props) {
+  const s = useEstilos();
   const [descricao, setDescricao] = useState('');
   const [valor, setValor] = useState('');
   const [fonteId, setFonteId] = useState('');
@@ -158,29 +159,31 @@ export default function GastoModal({
   );
 }
 
-const s = StyleSheet.create({
-  fundo: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.4)' },
-  toque: { flex: 1 },
-  folha: {
-    backgroundColor: cores.bg,
-    borderTopLeftRadius: 20,
-    borderTopRightRadius: 20,
-    padding: 20,
-    maxHeight: '90%',
-    width: '100%',
-    maxWidth: 520,
-    alignSelf: 'center',
-  },
-  titulo: { fontSize: 20, fontWeight: '800', color: cores.texto, marginBottom: 16 },
-  rotulo: { color: cores.suave, fontSize: 14, marginBottom: 6 },
-  previa: { color: cores.suave, marginTop: -8, marginBottom: 12, fontSize: 13 },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', marginBottom: 8 },
-  opcao: { flexDirection: 'row', alignItems: 'center', paddingVertical: 8, gap: 12 },
-  opcaoTitulo: { color: cores.texto, fontSize: 15, fontWeight: '600' },
-  opcaoAjuda: { color: cores.suave, fontSize: 12, marginTop: 2 },
-  erro: { color: cores.ruim, marginVertical: 8, fontSize: 14 },
-  excluir: { alignItems: 'center', paddingVertical: 14 },
-  excluirTxt: { color: cores.ruim, fontWeight: '700' },
-  confirma: { marginTop: 8 },
-  confirmaTxt: { color: cores.texto, marginBottom: 8, fontSize: 14 },
-});
+const useEstilos = criarEstilos((cores) =>
+  StyleSheet.create({
+    fundo: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.4)' },
+    toque: { flex: 1 },
+    folha: {
+      backgroundColor: cores.bg,
+      borderTopLeftRadius: 20,
+      borderTopRightRadius: 20,
+      padding: 20,
+      maxHeight: '90%',
+      width: '100%',
+      maxWidth: 520,
+      alignSelf: 'center',
+    },
+    titulo: { fontSize: 20, fontWeight: '800', color: cores.texto, marginBottom: 16 },
+    rotulo: { color: cores.suave, fontSize: 14, marginBottom: 6 },
+    previa: { color: cores.suave, marginTop: -8, marginBottom: 12, fontSize: 13 },
+    chips: { flexDirection: 'row', flexWrap: 'wrap', marginBottom: 8 },
+    opcao: { flexDirection: 'row', alignItems: 'center', paddingVertical: 8, gap: 12 },
+    opcaoTitulo: { color: cores.texto, fontSize: 15, fontWeight: '600' },
+    opcaoAjuda: { color: cores.suave, fontSize: 12, marginTop: 2 },
+    erro: { color: cores.ruim, marginVertical: 8, fontSize: 14 },
+    excluir: { alignItems: 'center', paddingVertical: 14 },
+    excluirTxt: { color: cores.ruim, fontWeight: '700' },
+    confirma: { marginTop: 8 },
+    confirmaTxt: { color: cores.texto, marginBottom: 8, fontSize: 14 },
+  }),
+);

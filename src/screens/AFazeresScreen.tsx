@@ -22,7 +22,7 @@ import {
   somarMeses,
 } from '../utils/data';
 import { contagemPorDia, tarefasDoDia } from '../utils/tarefas';
-import { cores } from '../theme';
+import { criarEstilos, useCores } from '../theme';
 
 type Visao = 'dia' | 'semana' | 'mes';
 
@@ -41,6 +41,8 @@ function faixaDaVisao(visao: Visao, ref: string): [string, string] {
 
 // Área "A fazeres": calendário (dia, semana ou mês) com tarefas e checkboxes.
 export default function AFazeresScreen() {
+  const s = useEstilos();
+  const cores = useCores();
   const [visao, setVisao] = useState<Visao>('dia');
   const [ref, setRef] = useState(hojeISO());
   const [tarefas, setTarefas] = useState<Tarefa[] | null>(null);
@@ -223,27 +225,29 @@ export default function AFazeresScreen() {
   );
 }
 
-const s = StyleSheet.create({
-  visoes: { flexDirection: 'row', marginBottom: 6 },
-  erro: { color: cores.ruim, marginBottom: 10, fontSize: 14 },
-  carregando: { color: cores.suave, textAlign: 'center', marginBottom: 10 },
-  vazio: { color: cores.suave, fontSize: 14, paddingVertical: 6 },
-  adicionar: { paddingVertical: 8, alignSelf: 'flex-start' },
-  adicionarTexto: { color: cores.primaria, fontWeight: '700', fontSize: 14 },
-  semana: { flexDirection: 'row' },
-  nomeDia: { flex: 1, textAlign: 'center', fontSize: 11, fontWeight: '700', color: cores.suave, marginBottom: 6 },
-  celula: {
-    flex: 1,
-    height: 46,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: 'transparent',
-    margin: 1,
-  },
-  celulaHoje: { borderColor: cores.primaria },
-  celulaSelecionada: { backgroundColor: cores.primaria },
-  numero: { fontSize: 15, fontWeight: '600', color: cores.texto },
-  ponto: { width: 6, height: 6, borderRadius: 3, marginTop: 3, backgroundColor: cores.primaria },
-});
+const useEstilos = criarEstilos((cores) =>
+  StyleSheet.create({
+    visoes: { flexDirection: 'row', marginBottom: 6 },
+    erro: { color: cores.ruim, marginBottom: 10, fontSize: 14 },
+    carregando: { color: cores.suave, textAlign: 'center', marginBottom: 10 },
+    vazio: { color: cores.suave, fontSize: 14, paddingVertical: 6 },
+    adicionar: { paddingVertical: 8, alignSelf: 'flex-start' },
+    adicionarTexto: { color: cores.primaria, fontWeight: '700', fontSize: 14 },
+    semana: { flexDirection: 'row' },
+    nomeDia: { flex: 1, textAlign: 'center', fontSize: 11, fontWeight: '700', color: cores.suave, marginBottom: 6 },
+    celula: {
+      flex: 1,
+      height: 46,
+      alignItems: 'center',
+      justifyContent: 'center',
+      borderRadius: 10,
+      borderWidth: 1,
+      borderColor: 'transparent',
+      margin: 1,
+    },
+    celulaHoje: { borderColor: cores.primaria },
+    celulaSelecionada: { backgroundColor: cores.primaria },
+    numero: { fontSize: 15, fontWeight: '600', color: cores.texto },
+    ponto: { width: 6, height: 6, borderRadius: 3, marginTop: 3, backgroundColor: cores.primaria },
+  }),
+);

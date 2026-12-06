@@ -10,7 +10,7 @@ import MesScreen from '../screens/MesScreen';
 import LancamentosScreen from '../screens/LancamentosScreen';
 import ReservaScreen from '../screens/ReservaScreen';
 import ConfigScreen from '../screens/ConfigScreen';
-import { cores } from '../theme';
+import { useCores } from '../theme';
 import { mesAtual } from '../utils/mes';
 
 interface Props {
@@ -23,6 +23,7 @@ interface Props {
 type Area = 'inicio' | 'financeiro' | 'afazeres' | 'carreira' | 'config';
 
 export default function AppNavigator({ digitalAtiva, onDesativarDigital, onSair }: Props) {
+  const cores = useCores();
   const [area, setArea] = useState<Area>('inicio');
   const [rota, setRota] = useState<Rota>('resumo');
   const [mes, setMes] = useState(mesAtual());

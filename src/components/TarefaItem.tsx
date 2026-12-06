@@ -2,7 +2,7 @@ import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import type { Tarefa } from '../types';
-import { cores } from '../theme';
+import { criarEstilos, useCores } from '../theme';
 
 interface Props {
   tarefa: Tarefa;
@@ -12,6 +12,8 @@ interface Props {
 
 /** Uma tarefa com checkbox. Tocar na caixa marca/desmarca; tocar no texto abre a edição. */
 export default function TarefaItem({ tarefa, onAlternar, onEditar }: Props) {
+  const s = useEstilos();
+  const cores = useCores();
   return (
     <View style={s.linha}>
       <Pressable
@@ -39,13 +41,15 @@ export default function TarefaItem({ tarefa, onAlternar, onEditar }: Props) {
   );
 }
 
-const s = StyleSheet.create({
-  linha: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    paddingVertical: 8,
-  },
-  titulo: { fontSize: 15, color: cores.texto, lineHeight: 20 },
-  feita: { color: cores.suave, textDecorationLine: 'line-through' },
-});
+const useEstilos = criarEstilos((cores) =>
+  StyleSheet.create({
+    linha: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 12,
+      paddingVertical: 8,
+    },
+    titulo: { fontSize: 15, color: cores.texto, lineHeight: 20 },
+    feita: { color: cores.suave, textDecorationLine: 'line-through' },
+  }),
+);

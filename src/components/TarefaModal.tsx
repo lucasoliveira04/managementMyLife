@@ -12,7 +12,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import type { Tarefa } from '../types';
 import { formatarData, hojeISO, rotuloDiaCompleto, somarDias } from '../utils/data';
-import { cores } from '../theme';
+import { criarEstilos, useCores } from '../theme';
 import { Botao, Campo, Chip } from './ui';
 
 interface Props {
@@ -28,6 +28,8 @@ interface Props {
 
 /** Folha para criar/editar uma tarefa: texto + dia (sem seletor nativo, só botões). */
 export default function TarefaModal({ visivel, tarefa, dataInicial, onSalvar, onExcluir, onFechar }: Props) {
+  const s = useEstilos();
+  const cores = useCores();
   const [titulo, setTitulo] = useState('');
   const [data, setData] = useState(dataInicial);
   const [erro, setErro] = useState('');
@@ -128,37 +130,39 @@ export default function TarefaModal({ visivel, tarefa, dataInicial, onSalvar, on
   );
 }
 
-const s = StyleSheet.create({
-  fundo: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.4)' },
-  toque: { flex: 1 },
-  folha: {
-    backgroundColor: cores.bg,
-    borderTopLeftRadius: 20,
-    borderTopRightRadius: 20,
-    padding: 20,
-    maxHeight: '90%',
-    width: '100%',
-    maxWidth: 520,
-    alignSelf: 'center',
-  },
-  titulo: { fontSize: 20, fontWeight: '800', color: cores.texto, marginBottom: 16 },
-  rotulo: { color: cores.suave, fontSize: 14, marginBottom: 6 },
-  dia: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    backgroundColor: cores.card,
-    borderWidth: 1,
-    borderColor: cores.borda,
-    borderRadius: 12,
-    padding: 12,
-    marginBottom: 10,
-  },
-  diaTexto: { fontSize: 18, fontWeight: '700', color: cores.texto, textAlign: 'center' },
-  diaSub: { fontSize: 12, color: cores.suave, textAlign: 'center', marginTop: 2 },
-  atalhos: { flexDirection: 'row', marginBottom: 6 },
-  erro: { color: cores.ruim, marginVertical: 8, fontSize: 14 },
-  excluir: { alignItems: 'center', paddingVertical: 14 },
-  excluirTxt: { color: cores.ruim, fontWeight: '700' },
-  confirmaTxt: { color: cores.texto, marginBottom: 8, fontSize: 14 },
-});
+const useEstilos = criarEstilos((cores) =>
+  StyleSheet.create({
+    fundo: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.4)' },
+    toque: { flex: 1 },
+    folha: {
+      backgroundColor: cores.bg,
+      borderTopLeftRadius: 20,
+      borderTopRightRadius: 20,
+      padding: 20,
+      maxHeight: '90%',
+      width: '100%',
+      maxWidth: 520,
+      alignSelf: 'center',
+    },
+    titulo: { fontSize: 20, fontWeight: '800', color: cores.texto, marginBottom: 16 },
+    rotulo: { color: cores.suave, fontSize: 14, marginBottom: 6 },
+    dia: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 12,
+      backgroundColor: cores.card,
+      borderWidth: 1,
+      borderColor: cores.borda,
+      borderRadius: 12,
+      padding: 12,
+      marginBottom: 10,
+    },
+    diaTexto: { fontSize: 18, fontWeight: '700', color: cores.texto, textAlign: 'center' },
+    diaSub: { fontSize: 12, color: cores.suave, textAlign: 'center', marginTop: 2 },
+    atalhos: { flexDirection: 'row', marginBottom: 6 },
+    erro: { color: cores.ruim, marginVertical: 8, fontSize: 14 },
+    excluir: { alignItems: 'center', paddingVertical: 14 },
+    excluirTxt: { color: cores.ruim, fontWeight: '700' },
+    confirmaTxt: { color: cores.texto, marginBottom: 8, fontSize: 14 },
+  }),
+);

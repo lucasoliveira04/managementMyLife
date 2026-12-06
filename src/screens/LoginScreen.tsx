@@ -13,6 +13,7 @@ import { signInWithEmailAndPassword } from 'firebase/auth';
 import { auth } from '../config/firebase';
 import { biometriaAtiva, lerSecretComBiometria } from '../services/biometria';
 
+import { criarEstilos, useCores } from '../theme';
 // E-mail fixo do unico usuario do app; a "master secret" e a senha dele.
 const LOGIN_EMAIL = process.env.EXPO_PUBLIC_LOGIN_EMAIL ?? 'master@minhavida.app';
 
@@ -38,6 +39,8 @@ interface Props {
 }
 
 export default function LoginScreen({ onLoginComSecret }: Props) {
+  const s = useEstilos();
+  const cores = useCores();
   const [secret, setSecret] = useState('');
   const [visivel, setVisivel] = useState(false);
   const [erro, setErro] = useState('');
@@ -107,7 +110,7 @@ export default function LoginScreen({ onLoginComSecret }: Props) {
               if (erro) setErro('');
             }}
             placeholder="Master secret"
-            placeholderTextColor="#8A94A6"
+            placeholderTextColor={cores.placeholder}
             secureTextEntry={!visivel}
             autoCapitalize="none"
             autoCorrect={false}
@@ -149,40 +152,42 @@ export default function LoginScreen({ onLoginComSecret }: Props) {
   );
 }
 
-const s = StyleSheet.create({
-  tela: { flex: 1, backgroundColor: '#F4F6FA', justifyContent: 'center', padding: 24 },
-  caixa: {
-    width: '100%',
-    maxWidth: 420,
-    alignSelf: 'center',
-    backgroundColor: '#fff',
-    borderRadius: 16,
-    padding: 24,
-    borderWidth: 1,
-    borderColor: '#E2E7EF',
-  },
-  titulo: { fontSize: 28, fontWeight: '800', color: '#1B2430' },
-  subtitulo: { fontSize: 14, color: '#6B7686', marginTop: 4, marginBottom: 20 },
-  campoLinha: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: '#E2E7EF',
-    borderRadius: 10,
-    paddingHorizontal: 12,
-  },
-  input: { flex: 1, paddingVertical: 12, fontSize: 16, color: '#1B2430' },
-  mostrar: { color: '#2F6FED', fontWeight: '600', marginLeft: 8 },
-  erro: { color: '#D64545', marginTop: 10, fontSize: 14 },
-  botao: {
-    backgroundColor: '#2F6FED',
-    borderRadius: 10,
-    paddingVertical: 14,
-    alignItems: 'center',
-    marginTop: 18,
-  },
-  botaoDesativado: { backgroundColor: '#A9BFEF' },
-  botaoTexto: { color: '#fff', fontSize: 16, fontWeight: '700' },
-  link: { alignItems: 'center', paddingVertical: 14, marginTop: 4 },
-  linkTexto: { color: '#2F6FED', fontWeight: '600', fontSize: 15 },
-});
+const useEstilos = criarEstilos((cores) =>
+  StyleSheet.create({
+    tela: { flex: 1, backgroundColor: cores.bg, justifyContent: 'center', padding: 24 },
+    caixa: {
+      width: '100%',
+      maxWidth: 420,
+      alignSelf: 'center',
+      backgroundColor: cores.card,
+      borderRadius: 16,
+      padding: 24,
+      borderWidth: 1,
+      borderColor: cores.borda,
+    },
+    titulo: { fontSize: 28, fontWeight: '800', color: cores.texto },
+    subtitulo: { fontSize: 14, color: cores.suave, marginTop: 4, marginBottom: 20 },
+    campoLinha: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      borderWidth: 1,
+      borderColor: cores.borda,
+      borderRadius: 10,
+      paddingHorizontal: 12,
+    },
+    input: { flex: 1, paddingVertical: 12, fontSize: 16, color: cores.texto },
+    mostrar: { color: cores.primaria, fontWeight: '600', marginLeft: 8 },
+    erro: { color: cores.ruim, marginTop: 10, fontSize: 14 },
+    botao: {
+      backgroundColor: cores.primaria,
+      borderRadius: 10,
+      paddingVertical: 14,
+      alignItems: 'center',
+      marginTop: 18,
+    },
+    botaoDesativado: { backgroundColor: cores.primariaDesativada },
+    botaoTexto: { color: '#fff', fontSize: 16, fontWeight: '700' },
+    link: { alignItems: 'center', paddingVertical: 14, marginTop: 4 },
+    linkTexto: { color: cores.primaria, fontWeight: '600', fontSize: 15 },
+  }),
+);

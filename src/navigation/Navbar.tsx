@@ -2,7 +2,7 @@ import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { cores } from '../theme';
+import { criarEstilos, useCores } from '../theme';
 
 export type Rota = 'resumo' | 'mes' | 'lancamentos' | 'reserva' | 'config';
 
@@ -35,6 +35,8 @@ interface Props {
 }
 
 export default function Navbar({ ativa, onMudar }: Props) {
+  const s = useEstilos();
+  const cores = useCores();
   const insets = useSafeAreaInsets();
 
   return (
@@ -62,15 +64,17 @@ export default function Navbar({ ativa, onMudar }: Props) {
   );
 }
 
-const s = StyleSheet.create({
-  barra: {
-    flexDirection: 'row',
-    backgroundColor: cores.card,
-    borderTopWidth: 1,
-    borderTopColor: cores.borda,
-    paddingTop: 8,
-  },
-  item: { flex: 1, alignItems: 'center', gap: 2, paddingVertical: 4 },
-  rotulo: { fontSize: 11, fontWeight: '500' },
-  rotuloAtivo: { fontWeight: '700' },
-});
+const useEstilos = criarEstilos((cores) =>
+  StyleSheet.create({
+    barra: {
+      flexDirection: 'row',
+      backgroundColor: cores.card,
+      borderTopWidth: 1,
+      borderTopColor: cores.borda,
+      paddingTop: 8,
+    },
+    item: { flex: 1, alignItems: 'center', gap: 2, paddingVertical: 4 },
+    rotulo: { fontSize: 11, fontWeight: '500' },
+    rotuloAtivo: { fontWeight: '700' },
+  }),
+);

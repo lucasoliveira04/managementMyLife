@@ -10,7 +10,7 @@ import type { Fonte, Lancamento } from '../types';
 import { resumoDoMes } from '../utils/calc';
 import { formatBRL, formatPct, parseBRL } from '../utils/money';
 import { deslocarMes, rotuloMes } from '../utils/mes';
-import { cores } from '../theme';
+import { criarEstilos, useCores } from '../theme';
 
 // Aba mensal da planilha (ex.: "Nov.2026"): resumo, saldo por origem e gastos do mes.
 interface Props {
@@ -19,6 +19,8 @@ interface Props {
 }
 
 export default function MesScreen({ mes, setMes }: Props) {
+  const s = useEstilos();
+  const cores = useCores();
   const [fontes, setFontes] = useState<Fonte[] | null>(null);
   const [lancs, setLancs] = useState<Lancamento[] | null>(null);
   const [receitas, setReceitas] = useState<Record<string, number>>({});
@@ -159,7 +161,7 @@ export default function MesScreen({ mes, setMes }: Props) {
                     style={({ pressed }) => [
                       s.item,
                       i === lista.length - 1 && { borderBottomWidth: 0 },
-                      pressed && { backgroundColor: '#F4F6FA' },
+                      pressed && { backgroundColor: cores.bg },
                     ]}
                   >
                     <View style={{ flex: 1 }}>
@@ -197,6 +199,8 @@ export default function MesScreen({ mes, setMes }: Props) {
 }
 
 function Tag({ texto, icone }: { texto: string; icone: React.ComponentProps<typeof Ionicons>['name'] }) {
+  const s = useEstilos();
+  const cores = useCores();
   return (
     <View style={s.tag}>
       <Ionicons name={icone} size={11} color={cores.primaria} />
@@ -207,6 +211,7 @@ function Tag({ texto, icone }: { texto: string; icone: React.ComponentProps<type
 
 /** Estado vazio: sem fontes de renda nao ha como calcular saldo por origem. */
 function PrimeiraFonte() {
+  const s = useEstilos();
   const [nome, setNome] = useState('');
   const [valor, setValor] = useState('');
   const [erro, setErro] = useState('');
@@ -244,34 +249,36 @@ function PrimeiraFonte() {
   );
 }
 
-const s = StyleSheet.create({
-  erro: { color: cores.ruim, marginBottom: 12, fontSize: 14 },
-  aviso: { color: cores.suave, fontSize: 13, textAlign: 'center', marginTop: 4 },
-  carregando: { color: cores.suave, textAlign: 'center', marginTop: 24 },
-  vazio: { color: cores.suave, fontSize: 14, lineHeight: 20 },
-  origem: { marginBottom: 12 },
-  origemNome: { fontWeight: '700', color: cores.texto, marginBottom: 2 },
-  totalLinha: { borderTopWidth: 1, borderTopColor: cores.borda, paddingTop: 6 },
-  item: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    paddingVertical: 10,
-    gap: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: cores.borda,
-  },
-  itemNome: { color: cores.texto, fontSize: 15, fontWeight: '600' },
-  itemSub: { color: cores.suave, fontSize: 12, marginTop: 2 },
-  itemValor: { color: cores.texto, fontSize: 15, fontWeight: '700' },
-  tags: { flexDirection: 'row', gap: 6, marginTop: 6 },
-  tag: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 3,
-    backgroundColor: '#E8EFFD',
-    borderRadius: 10,
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-  },
-  tagTxt: { color: cores.primaria, fontSize: 11, fontWeight: '600' },
-});
+const useEstilos = criarEstilos((cores) =>
+  StyleSheet.create({
+    erro: { color: cores.ruim, marginBottom: 12, fontSize: 14 },
+    aviso: { color: cores.suave, fontSize: 13, textAlign: 'center', marginTop: 4 },
+    carregando: { color: cores.suave, textAlign: 'center', marginTop: 24 },
+    vazio: { color: cores.suave, fontSize: 14, lineHeight: 20 },
+    origem: { marginBottom: 12 },
+    origemNome: { fontWeight: '700', color: cores.texto, marginBottom: 2 },
+    totalLinha: { borderTopWidth: 1, borderTopColor: cores.borda, paddingTop: 6 },
+    item: {
+      flexDirection: 'row',
+      alignItems: 'flex-start',
+      paddingVertical: 10,
+      gap: 12,
+      borderBottomWidth: 1,
+      borderBottomColor: cores.borda,
+    },
+    itemNome: { color: cores.texto, fontSize: 15, fontWeight: '600' },
+    itemSub: { color: cores.suave, fontSize: 12, marginTop: 2 },
+    itemValor: { color: cores.texto, fontSize: 15, fontWeight: '700' },
+    tags: { flexDirection: 'row', gap: 6, marginTop: 6 },
+    tag: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 3,
+      backgroundColor: cores.destaqueFundo,
+      borderRadius: 10,
+      paddingHorizontal: 8,
+      paddingVertical: 2,
+    },
+    tagTxt: { color: cores.primaria, fontSize: 11, fontWeight: '600' },
+  }),
+);

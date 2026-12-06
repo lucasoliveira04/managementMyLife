@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
-import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
 import * as Updates from 'expo-updates';
 import TelaBase from '../components/TelaBase';
 import { Botao, Card, Linha } from '../components/ui';
 import * as fs from '../services/firestore';
-import { cores } from '../theme';
+import { criarEstilos, useCores, useTema } from '../theme';
 
 interface Props {
   digitalAtiva: boolean;
@@ -13,6 +13,9 @@ interface Props {
 }
 
 export default function ConfigScreen({ digitalAtiva, onDesativarDigital, onSair }: Props) {
+  const s = useEstilos();
+  const cores = useCores();
+  const { escuro, definirEscuro } = useTema();
   const [verificando, setVerificando] = useState(false);
   const [statusUpdate, setStatusUpdate] = useState('');
   const [testando, setTestando] = useState(false);
@@ -56,6 +59,24 @@ export default function ConfigScreen({ digitalAtiva, onDesativarDigital, onSair 
 
   return (
     <TelaBase titulo="Configurações">
+      <Card titulo="Aparência">
+        <View style={s.linha}>
+          <View style={{ flex: 1 }}>
+            <Text style={s.rotulo}>Tema escuro</Text>
+            <Text style={s.ajuda}>
+              {escuro ? 'Ativado. Fundo escuro em todo o app.' : 'Desativado. O app usa o tema claro.'}
+            </Text>
+          </View>
+          <Switch
+            value={escuro}
+            onValueChange={definirEscuro}
+            accessibilityLabel="Tema escuro"
+            trackColor={{ false: cores.borda, true: cores.primaria }}
+            thumbColor="#fff"
+          />
+        </View>
+      </Card>
+
       <Card titulo="Segurança">
         <View style={s.linha}>
           <View style={{ flex: 1 }}>
@@ -116,17 +137,19 @@ export default function ConfigScreen({ digitalAtiva, onDesativarDigital, onSair 
   );
 }
 
-const s = StyleSheet.create({
-  linha: { flexDirection: 'row', alignItems: 'center' },
-  rotulo: { fontSize: 15, fontWeight: '600', color: cores.texto },
-  ajuda: { fontSize: 13, color: cores.suave, marginTop: 4, lineHeight: 18 },
-  nota: { fontSize: 12, color: cores.suave, marginTop: 8, lineHeight: 17 },
-  acao: { color: cores.primaria, fontWeight: '700' },
-  sair: {
-    backgroundColor: cores.ruim,
-    borderRadius: 10,
-    paddingVertical: 14,
-    alignItems: 'center',
-  },
-  sairTexto: { color: '#fff', fontWeight: '700', fontSize: 15 },
-});
+const useEstilos = criarEstilos((cores) =>
+  StyleSheet.create({
+    linha: { flexDirection: 'row', alignItems: 'center' },
+    rotulo: { fontSize: 15, fontWeight: '600', color: cores.texto },
+    ajuda: { fontSize: 13, color: cores.suave, marginTop: 4, lineHeight: 18 },
+    nota: { fontSize: 12, color: cores.suave, marginTop: 8, lineHeight: 17 },
+    acao: { color: cores.primaria, fontWeight: '700' },
+    sair: {
+      backgroundColor: cores.ruim,
+      borderRadius: 10,
+      paddingVertical: 14,
+      alignItems: 'center',
+    },
+    sairTexto: { color: '#fff', fontWeight: '700', fontSize: 15 },
+  }),
+);
