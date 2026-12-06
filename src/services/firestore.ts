@@ -15,7 +15,17 @@ import {
   type Unsubscribe,
 } from 'firebase/firestore';
 import { auth, db } from '../config/firebase';
-import type { Centavos, Essencial, Fonte, Lancamento, ReservaManual, Tarefa } from '../types';
+import type {
+  Centavos,
+  Essencial,
+  Experiencia,
+  Fonte,
+  Formacao,
+  Lancamento,
+  Perfil,
+  ReservaManual,
+  Tarefa,
+} from '../types';
 
 function uid(): string {
   const u = auth.currentUser?.uid;
@@ -173,3 +183,23 @@ export const atualizarTarefa = (id: string, t: Partial<Omit<Tarefa, 'id'>>) =>
   updateDoc(ref('tarefas', id), t);
 
 export const removerTarefa = (id: string) => deleteDoc(ref('tarefas', id));
+
+// ---- Carreira: perfil (curriculo/LinkedIn), experiencias e formacoes ----
+export const ouvirPerfil = (cb: (p: Partial<Perfil>) => void, onErro?: Erro) =>
+  onSnapshot(ref('carreira', 'perfil'), (s) => cb((s.data() as Partial<Perfil>) ?? {}), onErro);
+
+export const salvarPerfil = (p: Perfil) => setDoc(ref('carreira', 'perfil'), p, { merge: true });
+
+export const ouvirExperiencias = (cb: (e: Experiencia[]) => void, onErro?: Erro) =>
+  ouvir<Experiencia>('experiencias', cb, onErro);
+export const adicionarExperiencia = (e: Omit<Experiencia, 'id'>) => addDoc(col('experiencias'), e);
+export const atualizarExperiencia = (id: string, e: Partial<Omit<Experiencia, 'id'>>) =>
+  updateDoc(ref('experiencias', id), e);
+export const removerExperiencia = (id: string) => deleteDoc(ref('experiencias', id));
+
+export const ouvirFormacoes = (cb: (f: Formacao[]) => void, onErro?: Erro) =>
+  ouvir<Formacao>('formacoes', cb, onErro);
+export const adicionarFormacao = (f: Omit<Formacao, 'id'>) => addDoc(col('formacoes'), f);
+export const atualizarFormacao = (id: string, f: Partial<Omit<Formacao, 'id'>>) =>
+  updateDoc(ref('formacoes', id), f);
+export const removerFormacao = (id: string) => deleteDoc(ref('formacoes', id));

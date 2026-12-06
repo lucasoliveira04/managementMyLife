@@ -27,6 +27,13 @@ jest.mock('../../services/firestore', () => {
     atualizarTarefa: jest.fn(),
     adicionarTarefa: jest.fn(),
     removerTarefa: jest.fn(),
+    ouvirPerfil: (cb: (p: object) => void) => {
+      cb({});
+      return () => {};
+    },
+    ouvirExperiencias: ouvir,
+    ouvirFormacoes: ouvir,
+    salvarPerfil: jest.fn(),
     testarConexao: jest.fn(),
   };
 });
@@ -83,11 +90,18 @@ describe('AppNavigator', () => {
     expect(screen.queryByLabelText('Lançamentos')).toBeNull();
   });
 
-  it('Carreira abre a área em construção e volta', () => {
+  it('Carreira abre o perfil com as abas e volta', () => {
     abrir();
     fireEvent.press(screen.getByLabelText('Carreira'));
-    expect(screen.getByText('Acompanhe sua trajetória profissional')).toBeTruthy();
-    expect(screen.getByText('Em construção')).toBeTruthy();
+    expect(screen.getByText('Seus dados para o currículo e o LinkedIn')).toBeTruthy();
+
+    fireEvent.press(screen.getByLabelText('Experiências'));
+    expect(screen.getByText('Seus trabalhos, do mais recente ao mais antigo')).toBeTruthy();
+    fireEvent.press(screen.getByLabelText('Formação'));
+    expect(screen.getByText('Graduação, cursos, certificações e idiomas')).toBeTruthy();
+    fireEvent.press(screen.getByLabelText('Currículo'));
+    expect(screen.getByText('Tudo organizado num texto, pronto para usar')).toBeTruthy();
+
     fireEvent.press(screen.getByLabelText('Voltar para o início'));
     expect(screen.getByText('O que você quer acompanhar?')).toBeTruthy();
   });

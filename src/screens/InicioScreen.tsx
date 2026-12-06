@@ -58,10 +58,9 @@ export default function InicioScreen({
       <Opcao
         icone="briefcase"
         titulo="Carreira"
-        descricao="Em breve"
+        descricao="Currículo, LinkedIn e experiências"
         cor={cores.carreira}
         onPress={onAbrirCarreira}
-        emBreve
       />
     </TelaBase>
   );

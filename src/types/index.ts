@@ -41,3 +41,40 @@ export interface Tarefa {
   feita: boolean;
   criadoEm?: string; // ISO
 }
+
+/** Dados do curriculo/LinkedIn (um unico documento por usuario). */
+export interface Perfil {
+  nome: string;
+  titulo: string; // titulo profissional (headline do LinkedIn)
+  resumo: string;
+  email: string;
+  telefone: string;
+  cidade: string;
+  linkedin: string;
+  github: string;
+  portfolio: string;
+  habilidades: string; // separadas por virgula
+}
+
+export interface Experiencia {
+  id: string;
+  empresa: string;
+  cargo: string;
+  tipo: string; // CLT, PJ, Estagio, Freelance...
+  local: string;
+  inicio: string; // "AAAA-MM"
+  fim: string | null; // "AAAA-MM"; null quando e o trabalho atual
+  atual: boolean;
+  descricao: string; // uma entrega por linha
+}
+
+export interface Formacao {
+  id: string;
+  tipo: string; // Graduacao, Pos-graduacao, Tecnico, Curso, Certificacao, Idioma
+  titulo: string;
+  instituicao: string;
+  inicio: string | null; // "AAAA-MM"
+  fim: string | null; // "AAAA-MM" (conclusao ou previsao)
+  concluido: boolean;
+  link: string; // credencial/certificado
+}

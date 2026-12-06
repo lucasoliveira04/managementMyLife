@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import Navbar, { type Rota } from './Navbar';
 import { VoltarContext } from './VoltarContext';
 import InicioScreen from '../screens/InicioScreen';
-import CarreiraScreen from '../screens/CarreiraScreen';
+import CarreiraNavigator from './CarreiraNavigator';
 import AFazeresScreen from '../screens/AFazeresScreen';
 import ResumoScreen from '../screens/ResumoScreen';
 import MesScreen from '../screens/MesScreen';
@@ -19,7 +19,7 @@ interface Props {
   onSair: () => void;
 }
 
-// A tela inicial escolhe a área. Financeiro tem a navbar; as demais são telas simples.
+// A tela inicial escolhe a área. Financeiro e Carreira têm barra de abas; as demais são telas simples.
 type Area = 'inicio' | 'financeiro' | 'afazeres' | 'carreira' | 'config';
 
 export default function AppNavigator({ digitalAtiva, onDesativarDigital, onSair }: Props) {
@@ -62,7 +62,7 @@ export default function AppNavigator({ digitalAtiva, onDesativarDigital, onSair 
   } else if (area === 'afazeres') {
     conteudo = <AFazeresScreen />;
   } else if (area === 'carreira') {
-    conteudo = <CarreiraScreen />;
+    conteudo = <CarreiraNavigator />;
   } else if (area === 'config') {
     conteudo = config;
   } else {
