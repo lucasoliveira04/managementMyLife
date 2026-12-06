@@ -15,7 +15,7 @@ import {
   type Unsubscribe,
 } from 'firebase/firestore';
 import { auth, db } from '../config/firebase';
-import type { Centavos, Essencial, Fonte, Lancamento, ReservaManual } from '../types';
+import type { Centavos, Essencial, Fonte, Lancamento, ReservaManual, Tarefa } from '../types';
 
 function uid(): string {
   const u = auth.currentUser?.uid;
@@ -152,3 +152,24 @@ export async function testarConexao(): Promise<{ ok: true; ms: number } | { ok: 
     return { ok: false, codigo: String(e?.code ?? e?.message ?? 'desconhecido') };
   }
 }
+
+// ---- A fazeres: tarefas do calendario ----
+/** Tarefas com data entre `inicio` e `fim` (inclusive), no formato AAAA-MM-DD. */
+export const ouvirTarefas = (
+  inicio: string,
+  fim: string,
+  cb: (t: Tarefa[]) => void,
+  onErro?: Erro,
+) =>
+  onSnapshot(
+    query(col('tarefas'), where('data', '>=', inicio), where('data', '<=', fim)),
+    (snap) => cb(snap.docs.map((d) => ({ id: d.id, ...(d.data() as DocumentData) }) as Tarefa)),
+    onErro,
+  );
+
+export const adicionarTarefa = (t: Omit<Tarefa, 'id'>) => addDoc(col('tarefas'), t);
+
+export const atualizarTarefa = (id: string, t: Partial<Omit<Tarefa, 'id'>>) =>
+  updateDoc(ref('tarefas', id), t);
+
+export const removerTarefa = (id: string) => deleteDoc(ref('tarefas', id));
