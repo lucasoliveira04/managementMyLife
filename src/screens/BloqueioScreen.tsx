@@ -15,7 +15,7 @@ export default function BloqueioScreen({ onDesbloquear, onUsarSecret }: Props) {
 
   const pedir = useCallback(async () => {
     setFalhou(false);
-    if (await autenticar('Desbloquear o minhaVida')) onDesbloquear();
+    if (await autenticar('Desbloquear o Lucas Hub')) onDesbloquear();
     else setFalhou(true);
   }, [onDesbloquear]);
 
@@ -26,7 +26,7 @@ export default function BloqueioScreen({ onDesbloquear, onUsarSecret }: Props) {
   return (
     <View style={s.tela}>
       <Text style={s.icone}>☝️</Text>
-      <Text style={s.titulo}>minhaVida</Text>
+      <Text style={s.titulo}>Lucas Hub</Text>
       <Text style={s.texto}>{falhou ? 'Não foi possível confirmar a digital.' : 'Use a digital para entrar'}</Text>
       <Pressable onPress={pedir} style={s.botao}>
         <Text style={s.botaoTexto}>Tentar de novo</Text>

@@ -98,7 +98,7 @@ export default function LoginScreen({ onLoginComSecret }: Props) {
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
       <View style={s.caixa}>
-        <Text style={s.titulo}>minhaVida</Text>
+        <Text style={s.titulo}>Lucas Hub</Text>
         <Text style={s.subtitulo}>Digite a master secret para entrar</Text>
 
         <View style={s.campoLinha}>

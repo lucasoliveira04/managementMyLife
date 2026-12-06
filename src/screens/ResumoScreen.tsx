@@ -55,7 +55,7 @@ export default function ResumoScreen({ onAbrirMes }: Props) {
       {carregando && !erro ? (
         <Text style={s.suave}>Carregando…</Text>
       ) : vazio ? (
-        <Card titulo="Bem-vindo ao minhaVida">
+        <Card titulo="Bem-vindo ao Lucas Hub">
           <Text style={s.texto}>
             Ainda não há nada por aqui. Abra a aba Mês, cadastre sua primeira fonte de renda e
             lance seus gastos. O panorama aparece nesta tela.

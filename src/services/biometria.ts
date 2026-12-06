@@ -69,7 +69,7 @@ export async function lerSecretComBiometria(): Promise<string | null> {
   try {
     return await SecureStore.getItemAsync(CHAVE_SECRET, {
       requireAuthentication: true,
-      authenticationPrompt: 'Entrar no minhaVida',
+      authenticationPrompt: 'Entrar no Lucas Hub',
     });
   } catch {
     return null;
