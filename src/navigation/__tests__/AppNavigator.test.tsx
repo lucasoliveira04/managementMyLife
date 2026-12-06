@@ -23,6 +23,10 @@ jest.mock('../../services/firestore', () => {
       cb({ metaReservaMeses: 6 });
       return () => {};
     },
+    ouvirTarefas: (_ini: string, _fim: string, cb: (x: unknown[]) => void) => ouvir(cb),
+    atualizarTarefa: jest.fn(),
+    adicionarTarefa: jest.fn(),
+    removerTarefa: jest.fn(),
     testarConexao: jest.fn(),
   };
 });
@@ -48,6 +52,7 @@ describe('AppNavigator', () => {
     abrir();
     expect(screen.getByText('O que você quer acompanhar?')).toBeTruthy();
     expect(screen.getByLabelText('Financeiro')).toBeTruthy();
+    expect(screen.getByLabelText('A fazeres')).toBeTruthy();
     expect(screen.getByLabelText('Carreira')).toBeTruthy();
     expect(screen.getByLabelText('Configurações')).toBeTruthy();
     // a navbar do financeiro nao aparece na tela inicial
@@ -83,6 +88,14 @@ describe('AppNavigator', () => {
     fireEvent.press(screen.getByLabelText('Carreira'));
     expect(screen.getByText('Acompanhe sua trajetória profissional')).toBeTruthy();
     expect(screen.getByText('Em construção')).toBeTruthy();
+    fireEvent.press(screen.getByLabelText('Voltar para o início'));
+    expect(screen.getByText('O que você quer acompanhar?')).toBeTruthy();
+  });
+
+  it('A fazeres abre o calendário e volta', () => {
+    abrir();
+    fireEvent.press(screen.getByLabelText('A fazeres'));
+    expect(screen.getByText('Suas tarefas por dia, semana e mês')).toBeTruthy();
     fireEvent.press(screen.getByLabelText('Voltar para o início'));
     expect(screen.getByText('O que você quer acompanhar?')).toBeTruthy();
   });

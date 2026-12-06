@@ -4,6 +4,7 @@ import Navbar, { type Rota } from './Navbar';
 import { VoltarContext } from './VoltarContext';
 import InicioScreen from '../screens/InicioScreen';
 import CarreiraScreen from '../screens/CarreiraScreen';
+import AFazeresScreen from '../screens/AFazeresScreen';
 import ResumoScreen from '../screens/ResumoScreen';
 import MesScreen from '../screens/MesScreen';
 import LancamentosScreen from '../screens/LancamentosScreen';
@@ -18,8 +19,8 @@ interface Props {
   onSair: () => void;
 }
 
-// A tela inicial escolhe a área. Financeiro tem a navbar; Carreira e Configurações são telas simples.
-type Area = 'inicio' | 'financeiro' | 'carreira' | 'config';
+// A tela inicial escolhe a área. Financeiro tem a navbar; as demais são telas simples.
+type Area = 'inicio' | 'financeiro' | 'afazeres' | 'carreira' | 'config';
 
 export default function AppNavigator({ digitalAtiva, onDesativarDigital, onSair }: Props) {
   const [area, setArea] = useState<Area>('inicio');
@@ -52,10 +53,13 @@ export default function AppNavigator({ digitalAtiva, onDesativarDigital, onSair 
     conteudo = (
       <InicioScreen
         onAbrirFinanceiro={() => abrirFinanceiro()}
+        onAbrirAFazeres={() => setArea('afazeres')}
         onAbrirCarreira={() => setArea('carreira')}
         onAbrirConfig={() => setArea('config')}
       />
     );
+  } else if (area === 'afazeres') {
+    conteudo = <AFazeresScreen />;
   } else if (area === 'carreira') {
     conteudo = <CarreiraScreen />;
   } else if (area === 'config') {

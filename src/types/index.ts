@@ -32,3 +32,12 @@ export interface Essencial {
   nome: string;
   valorMensal: Centavos;
 }
+
+/** Tarefa do calendario "A fazeres". */
+export interface Tarefa {
+  id: string;
+  titulo: string;
+  data: string; // "AAAA-MM-DD" (dia em que deve ser feita)
+  feita: boolean;
+  criadoEm?: string; // ISO
+}

@@ -10,11 +10,17 @@ type IconeNome = React.ComponentProps<typeof Ionicons>['name'];
 interface Props {
   onAbrirFinanceiro: () => void;
   onAbrirCarreira: () => void;
+  onAbrirAFazeres: () => void;
   onAbrirConfig: () => void;
 }
 
 // Tela inicial: escolhe a área do app. Cada área tem a sua própria navegação.
-export default function InicioScreen({ onAbrirFinanceiro, onAbrirCarreira, onAbrirConfig }: Props) {
+export default function InicioScreen({
+  onAbrirFinanceiro,
+  onAbrirCarreira,
+  onAbrirAFazeres,
+  onAbrirConfig,
+}: Props) {
   return (
     <TelaBase
       titulo={saudacao()}
@@ -39,6 +45,13 @@ export default function InicioScreen({ onAbrirFinanceiro, onAbrirCarreira, onAbr
         descricao="Mês, lançamentos e reserva de emergência"
         cor={cores.primaria}
         onPress={onAbrirFinanceiro}
+      />
+      <Opcao
+        icone="checkbox"
+        titulo="A fazeres"
+        descricao="Calendário do dia, da semana e do mês com suas tarefas"
+        cor={cores.ok}
+        onPress={onAbrirAFazeres}
       />
       <Opcao
         icone="briefcase"
