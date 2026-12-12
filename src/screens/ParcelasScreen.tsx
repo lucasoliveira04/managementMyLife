@@ -1,12 +1,13 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import TelaBase from '../components/TelaBase';
+import BotaoOlho from '../components/BotaoOlho';
+import { useBRL } from '../navigation/PrivacidadeContext';
 import GastoModal, { type DadosGasto } from '../components/GastoModal';
 import FormularioModal, { type CampoForm } from '../components/FormularioModal';
 import { Barra, Botao, Card, Linha } from '../components/ui';
 import * as fs from '../services/firestore';
 import type { Cartao, CompraParcelada, Fonte } from '../types';
-import { formatBRL } from '../utils/money';
 import { mesAtual, rotuloMes } from '../utils/mes';
 import {
   adiarParcela,
@@ -26,6 +27,7 @@ const CAMPOS_ADIAR: CampoForm[] = [
 // Compras parceladas, com adiamento de parcelas. Os cartoes ficam na aba Carteira.
 export default function ParcelasScreen() {
   const s = useEstilos();
+  const brl = useBRL();
   const cores = useCores();
   const hoje = mesAtual();
   const [fontes, setFontes] = useState<Fonte[]>([]);
@@ -109,7 +111,7 @@ export default function ParcelasScreen() {
 
   return (
     <>
-      <TelaBase titulo="Parcelas" subtitulo="Compras parceladas e adiamento de parcelas">
+      <TelaBase titulo="Parcelas" subtitulo="Compras parceladas e adiamento de parcelas" acao={<BotaoOlho />}>
         {erro ? <Text style={s.erro}>{erro}</Text> : null}
 
         {carregando && !erro ? (
@@ -117,8 +119,8 @@ export default function ParcelasScreen() {
         ) : (
           <>
             <Card titulo="Visão geral">
-              <Linha rotulo={`Parcelas de ${rotuloMes(hoje)}`} valor={formatBRL(totais.doMes)} />
-              <Linha rotulo="Ainda a pagar" valor={formatBRL(totais.emAberto)} forte />
+              <Linha rotulo={`Parcelas de ${rotuloMes(hoje)}`} valor={brl(totais.doMes)} />
+              <Linha rotulo="Ainda a pagar" valor={brl(totais.emAberto)} forte />
             </Card>
 
             <Botao titulo="+ Nova compra parcelada" onPress={() => setNovaCompra(true)} />
@@ -147,16 +149,16 @@ export default function ParcelasScreen() {
                         <View style={{ flex: 1 }}>
                           <Text style={s.nome}>{c.descricao}</Text>
                           <Text style={s.suave}>
-                            {cartao ?? 'Sem cartão'} · {c.parcelas}x de {formatBRL(valores[0] ?? 0)}
+                            {cartao ?? 'Sem cartão'} · {c.parcelas}x de {brl(valores[0] ?? 0)}
                           </Text>
                         </View>
-                        <Text style={s.valor}>{formatBRL(c.valorTotal)}</Text>
+                        <Text style={s.valor}>{brl(c.valorTotal)}</Text>
                       </View>
                       <Barra progresso={c.parcelas ? r.pagas / c.parcelas : 0} cor={cores.ok} />
                       <Text style={s.suave}>
                         {r.restantes === 0
                           ? `Quitada · ${c.parcelas} de ${c.parcelas} pagas`
-                          : `${r.pagas} de ${c.parcelas} pagas · faltam ${formatBRL(r.valorRestante)} · termina em ${rotuloMes(r.ultimoMes)}`}
+                          : `${r.pagas} de ${c.parcelas} pagas · faltam ${brl(r.valorRestante)} · termina em ${rotuloMes(r.ultimoMes)}`}
                       </Text>
                     </Pressable>
 
@@ -173,7 +175,7 @@ export default function ParcelasScreen() {
                                 <Text style={s.suave}>{paga ? 'Paga' : m === hoje ? 'Neste mês' : 'A pagar'}</Text>
                               </View>
                               <Text style={[s.parcelaTxt, paga && { color: cores.suave }]}>
-                                {formatBRL(valores[i] ?? 0)}
+                                {brl(valores[i] ?? 0)}
                               </Text>
                               {!paga ? (
                                 <Pressable

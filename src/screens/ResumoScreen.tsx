@@ -1,12 +1,14 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import TelaBase from '../components/TelaBase';
+import BotaoOlho from '../components/BotaoOlho';
+import { useBRL } from '../navigation/PrivacidadeContext';
 import { Barra, Card, Linha } from '../components/ui';
 import * as fs from '../services/firestore';
 import type { CompraParcelada, Fonte, Lancamento, ReservaManual } from '../types';
 import { parcelasAte } from '../utils/parcelas';
 import { resumosPorMes, totalGuardado, ultimosLancamentos } from '../utils/calc';
-import { formatBRL, formatPct } from '../utils/money';
+import { formatPct } from '../utils/money';
 import { mesAtual, rotuloMes } from '../utils/mes';
 import { criarEstilos, useCores } from '../theme';
 
@@ -20,6 +22,7 @@ const MESES_NO_GRAFICO = 6;
 // Resumo financeiro: nao mostra um mes so, e sim o panorama de todos os lancamentos.
 export default function ResumoScreen({ onAbrirMes }: Props) {
   const s = useEstilos();
+  const brl = useBRL();
   const cores = useCores();
   const [fontes, setFontes] = useState<Fonte[] | null>(null);
   const [lancs, setLancs] = useState<Lancamento[] | null>(null);
@@ -58,7 +61,7 @@ export default function ResumoScreen({ onAbrirMes }: Props) {
   const vazio = !carregando && (fontes?.length ?? 0) === 0 && (gastos?.length ?? 0) === 0;
 
   return (
-    <TelaBase titulo="Resumo" subtitulo="Visão geral das suas finanças">
+    <TelaBase titulo="Resumo" subtitulo="Visão geral das suas finanças" acao={<BotaoOlho />}>
       {erro ? <Text style={s.erro}>{erro}</Text> : null}
 
       {carregando && !erro ? (
@@ -73,8 +76,8 @@ export default function ResumoScreen({ onAbrirMes }: Props) {
       ) : (
         <>
           <Card titulo="Visão geral">
-            <Linha rotulo="Guardado na reserva" valor={formatBRL(guardado)} cor={cores.ok} forte />
-            <Linha rotulo="Total já gasto" valor={formatBRL(gastoTotal)} />
+            <Linha rotulo="Guardado na reserva" valor={brl(guardado)} cor={cores.ok} forte />
+            <Linha rotulo="Total já gasto" valor={brl(gastoTotal)} />
             <Linha rotulo="Lançamentos" valor={String(gastos?.length ?? 0)} />
           </Card>
 
@@ -89,7 +92,7 @@ export default function ResumoScreen({ onAbrirMes }: Props) {
                 <View style={s.mesTopo}>
                   <Text style={s.mesNome}>{rotuloMes(m.mes)}</Text>
                   <Text style={s.mesValor}>
-                    {m.temLancamentos ? formatBRL(m.gastos) : 'sem gastos'}
+                    {m.temLancamentos ? brl(m.gastos) : 'sem gastos'}
                   </Text>
                 </View>
                 <Barra
@@ -99,7 +102,7 @@ export default function ResumoScreen({ onAbrirMes }: Props) {
                 {m.temLancamentos && m.receitas > 0 ? (
                   <Text style={s.suave}>
                     {formatPct(m.rendaComprometida)} da renda ·{' '}
-                    {m.saldo < 0 ? 'faltou' : 'sobrou'} {formatBRL(Math.abs(m.saldo))}
+                    {m.saldo < 0 ? 'faltou' : 'sobrou'} {brl(Math.abs(m.saldo))}
                   </Text>
                 ) : null}
               </Pressable>
@@ -122,7 +125,7 @@ export default function ResumoScreen({ onAbrirMes }: Props) {
                       {nomeFonte(l.fonteId)} · {rotuloMes(l.mes)}
                     </Text>
                   </View>
-                  <Text style={s.itemValor}>{formatBRL(l.valor)}</Text>
+                  <Text style={s.itemValor}>{brl(l.valor)}</Text>
                 </Pressable>
               ))
             )}

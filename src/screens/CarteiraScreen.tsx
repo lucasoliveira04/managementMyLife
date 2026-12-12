@@ -1,11 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import { Platform, Pressable, Share, StyleSheet, Text, View } from 'react-native';
 import TelaBase from '../components/TelaBase';
+import BotaoOlho from '../components/BotaoOlho';
+import { useBRL } from '../navigation/PrivacidadeContext';
 import FormularioModal, { type CampoForm } from '../components/FormularioModal';
 import { Barra, Botao, Card, Chip, Linha } from '../components/ui';
 import * as fs from '../services/firestore';
 import type { Cartao, ChavePix, CompraParcelada } from '../types';
-import { centavosParaTexto, formatBRL, parseBRL } from '../utils/money';
+import { centavosParaTexto, parseBRL } from '../utils/money';
 import { mesAtual, rotuloMes } from '../utils/mes';
 import { usoDoCartao } from '../utils/parcelas';
 import { TIPOS_PIX, formatarChavePix, normalizarChavePix, validarChavePix } from '../utils/pix';
@@ -46,6 +48,7 @@ type Aba = 'cartoes' | 'pix';
 // Carteira: cartoes de credito (ligados as compras parceladas) e chaves Pix.
 export default function CarteiraScreen() {
   const s = useEstilos();
+  const brl = useBRL();
   const cores = useCores();
   const hoje = mesAtual();
   const [aba, setAba] = useState<Aba>('cartoes');
@@ -130,7 +133,7 @@ export default function CarteiraScreen() {
 
   return (
     <>
-      <TelaBase titulo="Carteira" subtitulo="Seus cartões e chaves Pix">
+      <TelaBase titulo="Carteira" subtitulo="Seus cartões e chaves Pix" acao={<BotaoOlho />}>
         <View style={s.abas}>
           <Chip texto="Cartões" ativo={aba === 'cartoes'} onPress={() => setAba('cartoes')} />
           <Chip texto="Chaves Pix" ativo={aba === 'pix'} onPress={() => setAba('pix')} />
@@ -162,17 +165,17 @@ export default function CarteiraScreen() {
                             {c.diaVencimento ? ` · vence dia ${c.diaVencimento}` : ''}
                           </Text>
                         </View>
-                        <Text style={s.valor}>{formatBRL(u.faturaDoMes)}</Text>
+                        <Text style={s.valor}>{brl(u.faturaDoMes)}</Text>
                       </View>
                       <Text style={s.suave}>Parcelas de {rotuloMes(hoje)} neste cartão</Text>
                       {c.limite > 0 ? (
                         <Barra progresso={u.usoDoLimite} cor={u.usoDoLimite > 0.8 ? cores.ruim : cores.primaria} />
                       ) : null}
-                      <Linha rotulo="Parcelas em aberto" valor={formatBRL(u.comprometido)} />
+                      <Linha rotulo="Parcelas em aberto" valor={brl(u.comprometido)} />
                       {u.disponivel !== null ? (
                         <Linha
                           rotulo="Limite disponível"
-                          valor={formatBRL(u.disponivel)}
+                          valor={brl(u.disponivel)}
                           cor={u.disponivel < 0 ? cores.ruim : cores.ok}
                         />
                       ) : null}

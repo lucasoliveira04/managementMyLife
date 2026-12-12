@@ -1,11 +1,13 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import TelaBase from '../components/TelaBase';
+import BotaoOlho from '../components/BotaoOlho';
+import { useBRL } from '../navigation/PrivacidadeContext';
 import FormularioModal, { type CampoForm } from '../components/FormularioModal';
 import { Botao, Card, Linha } from '../components/ui';
 import * as fs from '../services/firestore';
 import type { Fonte, Lancamento } from '../types';
-import { centavosParaTexto, formatBRL, parseBRL } from '../utils/money';
+import { centavosParaTexto, parseBRL } from '../utils/money';
 import { criarEstilos, useCores } from '../theme';
 
 const CAMPOS: CampoForm[] = [
@@ -17,6 +19,7 @@ const CAMPOS: CampoForm[] = [
 // Aba "Lançamentos" da planilha: receitas e fontes de renda usadas como origem dos gastos.
 export default function LancamentosScreen() {
   const s = useEstilos();
+  const brl = useBRL();
   const cores = useCores();
   const [fontes, setFontes] = useState<Fonte[] | null>(null);
   const [lancs, setLancs] = useState<Lancamento[]>([]);
@@ -62,7 +65,7 @@ export default function LancamentosScreen() {
 
   return (
     <>
-      <TelaBase titulo="Lançamentos" subtitulo="Receitas e fontes de renda">
+      <TelaBase titulo="Lançamentos" subtitulo="Receitas e fontes de renda" acao={<BotaoOlho />}>
         {erro ? <Text style={s.erro}>{erro}</Text> : null}
 
         {fontes === null && !erro ? (
@@ -70,7 +73,7 @@ export default function LancamentosScreen() {
         ) : (
           <>
             <Card titulo="Total de receitas">
-              <Linha rotulo="Por mês" valor={formatBRL(total)} cor={cores.ok} forte />
+              <Linha rotulo="Por mês" valor={brl(total)} cor={cores.ok} forte />
               <Text style={s.nota}>Soma das fontes abaixo. Cada gasto sai de uma dessas origens.</Text>
             </Card>
 
@@ -95,7 +98,7 @@ export default function LancamentosScreen() {
                         {f.tipo} · {gastosDa(f.id)} gasto{gastosDa(f.id) === 1 ? '' : 's'}
                       </Text>
                     </View>
-                    <Text style={s.itemValor}>{formatBRL(f.valorPadrao)}</Text>
+                    <Text style={s.itemValor}>{brl(f.valorPadrao)}</Text>
                   </Pressable>
                 ))
               )}

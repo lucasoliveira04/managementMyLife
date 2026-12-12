@@ -1,6 +1,7 @@
 import React from 'react';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import AppNavigator from '../AppNavigator';
 
 // O banco e as atualizacoes OTA ficam fora do teste: so a navegacao importa aqui.
@@ -63,6 +64,8 @@ function abrir() {
 }
 
 describe('AppNavigator', () => {
+  beforeEach(() => AsyncStorage.clear());
+
   it('abre na tela inicial com as opções Financeiro e Carreira', () => {
     abrir();
     expect(screen.getByText('O que você quer acompanhar?')).toBeTruthy();
@@ -88,6 +91,22 @@ describe('AppNavigator', () => {
     expect(screen.getByText('Meta, aportes e cobertura')).toBeTruthy();
     fireEvent.press(screen.getByLabelText('Config'));
     expect(screen.getByText('Segurança')).toBeTruthy();
+  });
+
+  it('o olho oculta e mostra os valores em R$ nas telas financeiras', async () => {
+    abrir();
+    fireEvent.press(screen.getByLabelText('Financeiro'));
+    fireEvent.press(screen.getByLabelText('Reserva'));
+    expect(screen.getAllByText(/R\$\s0,00/).length).toBeGreaterThan(0);
+    expect(screen.queryByText('R$ ••••')).toBeNull();
+
+    fireEvent.press(screen.getByLabelText('Ocultar valores'));
+    expect(screen.getAllByText('R$ ••••').length).toBeGreaterThan(0);
+    expect(screen.queryByText(/R\$\s0,00/)).toBeNull();
+    expect(await AsyncStorage.getItem('minhavida.ocultar_valores')).toBe('1');
+
+    fireEvent.press(screen.getByLabelText('Mostrar valores'));
+    expect(screen.getAllByText(/R\$\s0,00/).length).toBeGreaterThan(0);
   });
 
   it('volta do Financeiro para a tela inicial', () => {

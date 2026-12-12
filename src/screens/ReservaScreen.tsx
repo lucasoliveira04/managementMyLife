@@ -1,13 +1,15 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import TelaBase from '../components/TelaBase';
+import BotaoOlho from '../components/BotaoOlho';
+import { useBRL } from '../navigation/PrivacidadeContext';
 import SeletorMes from '../components/SeletorMes';
 import FormularioModal, { type CampoForm } from '../components/FormularioModal';
 import { Barra, Botao, Campo, Card, Chip, Linha } from '../components/ui';
 import * as fs from '../services/firestore';
 import type { Essencial, Lancamento, ReservaManual } from '../types';
 import { aportesPorMes, resumoReserva } from '../utils/calc';
-import { centavosParaTexto, formatBRL, formatPct, parseBRL } from '../utils/money';
+import { centavosParaTexto, formatPct, parseBRL } from '../utils/money';
 import { mesAtual, rotuloMes } from '../utils/mes';
 import { criarEstilos, useCores } from '../theme';
 
@@ -21,6 +23,7 @@ const fmtMeses = (n: number) => n.toFixed(1).replace('.', ',');
 // Aba "Reserva de Emergência" da planilha.
 export default function ReservaScreen() {
   const s = useEstilos();
+  const brl = useBRL();
   const cores = useCores();
   const [lancs, setLancs] = useState<Lancamento[] | null>(null);
   const [manuais, setManuais] = useState<ReservaManual[] | null>(null);
@@ -112,7 +115,7 @@ export default function ReservaScreen() {
 
   return (
     <>
-      <TelaBase titulo="Reserva de emergência" subtitulo="Meta, aportes e cobertura">
+      <TelaBase titulo="Reserva de emergência" subtitulo="Meta, aportes e cobertura" acao={<BotaoOlho />}>
         {erro ? <Text style={s.erro}>{erro}</Text> : null}
 
         {carregando && !erro ? (
@@ -120,10 +123,10 @@ export default function ReservaScreen() {
         ) : (
           <>
             <Card titulo="Resumo da reserva">
-              <Linha rotulo="Total guardado" valor={formatBRL(r.totalGuardado)} cor={cores.ok} forte />
-              <Linha rotulo="Gasto essencial mensal" valor={formatBRL(r.essencialMensal)} />
-              <Linha rotulo={`Meta (${r.metaMeses} meses)`} valor={formatBRL(r.metaValor)} />
-              <Linha rotulo="Falta para a meta" valor={formatBRL(r.falta)} />
+              <Linha rotulo="Total guardado" valor={brl(r.totalGuardado)} cor={cores.ok} forte />
+              <Linha rotulo="Gasto essencial mensal" valor={brl(r.essencialMensal)} />
+              <Linha rotulo={`Meta (${r.metaMeses} meses)`} valor={brl(r.metaValor)} />
+              <Linha rotulo="Falta para a meta" valor={brl(r.falta)} />
               <Linha rotulo="Cobertura atual" valor={cobertura} />
               <Barra progresso={r.progresso} cor={cores.ok} />
               <Text style={s.suave}>
@@ -150,11 +153,11 @@ export default function ReservaScreen() {
                   <View key={a.mes} style={[s.aporte, i === aportes.length - 1 && { borderBottomWidth: 0 }]}>
                     <View style={s.aporteTopo}>
                       <Text style={s.itemNome}>{rotuloMes(a.mes)}</Text>
-                      <Text style={s.itemValor}>{formatBRL(a.total)}</Text>
+                      <Text style={s.itemValor}>{brl(a.total)}</Text>
                     </View>
                     <Text style={s.suave}>
-                      Automático {formatBRL(a.automatico)} · Manual {formatBRL(a.manual)} · Acumulado{' '}
-                      {formatBRL(a.acumulado)}
+                      Automático {brl(a.automatico)} · Manual {brl(a.manual)} · Acumulado{' '}
+                      {brl(a.acumulado)}
                     </Text>
                   </View>
                 ))
@@ -194,7 +197,7 @@ export default function ReservaScreen() {
                         ) : null}
                       </View>
                       <Text style={[s.itemValor, m.valor < 0 && { color: cores.ruim }]}>
-                        {formatBRL(m.valor)}
+                        {brl(m.valor)}
                       </Text>
                       <Pressable
                         onPress={() => fs.removerReservaManual(m.id)}
@@ -225,12 +228,12 @@ export default function ReservaScreen() {
                     ]}
                   >
                     <Text style={[s.itemNome, { flex: 1 }]}>{e.nome}</Text>
-                    <Text style={s.itemValor}>{formatBRL(e.valorMensal)}</Text>
+                    <Text style={s.itemValor}>{brl(e.valorMensal)}</Text>
                   </Pressable>
                 ))
               )}
               <View style={s.totalLinha}>
-                <Linha rotulo="Total essencial" valor={formatBRL(r.essencialMensal)} forte />
+                <Linha rotulo="Total essencial" valor={brl(r.essencialMensal)} forte />
               </View>
               <Botao titulo="+ Novo essencial" tipo="suave" onPress={() => abrirEssencial(null)} />
             </Card>

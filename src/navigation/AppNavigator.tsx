@@ -12,6 +12,7 @@ import ParcelasScreen from '../screens/ParcelasScreen';
 import CarteiraScreen from '../screens/CarteiraScreen';
 import ReservaScreen from '../screens/ReservaScreen';
 import ConfigScreen from '../screens/ConfigScreen';
+import { ProvedorPrivacidade } from './PrivacidadeContext';
 import { useCores } from '../theme';
 import { mesAtual } from '../utils/mes';
 
@@ -85,11 +86,13 @@ export default function AppNavigator({ digitalAtiva, onDesativarDigital, onSair 
   }
 
   return (
+    <ProvedorPrivacidade>
     <View style={{ flex: 1, backgroundColor: cores.bg }}>
       {/* Fora da tela inicial, todas as telas mostram "‹ Início". */}
       <VoltarContext.Provider value={area === 'inicio' ? null : voltarAoInicio}>
         {conteudo}
       </VoltarContext.Provider>
     </View>
+    </ProvedorPrivacidade>
   );
 }
