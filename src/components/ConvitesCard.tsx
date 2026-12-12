@@ -36,7 +36,7 @@ export default function ConvitesCard() {
       await criarConvidado(v.nome, v.email, senha);
     } catch (e: any) {
       // o modal mostra o erro e fica aberto
-      throw new ErroDeFormulario(erroDoConvite(e?.code));
+      throw new ErroDeFormulario(erroDoConvite(e?.code ?? e?.name ?? (e?.message ? String(e.message).slice(0, 80) : undefined)));
     }
     setAberto(false);
     setConvite({ nome: v.nome.trim(), email: v.email.trim().toLowerCase(), senha });
