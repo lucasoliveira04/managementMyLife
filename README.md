@@ -17,7 +17,7 @@ A tela inicial é um hub com três áreas:
 
 Além disso:
 
-- **Uso por convite:** várias pessoas podem usar o app, cada uma com a própria conta (e-mail e senha criados por mim no Firebase Auth) e os próprios dados. Não há cadastro aberto. Veja [`docs/usuarios.md`](docs/usuarios.md).
+- **Uso por convite:** várias pessoas podem usar o app, cada uma com a própria conta e os próprios dados. Só o dono cria as contas, dentro do app (Configurações > Convidados). Não há cadastro aberto. Veja [`docs/usuarios.md`](docs/usuarios.md).
 - **Login** com e-mail e senha e **biometria** (digital/Face ID) para reabrir o app.
 - **Tema claro e escuro**, escolha salva no aparelho (Configurações).
 - **Atualizações sem trocar o APK** (EAS Update), com botão "Verificar atualizações".

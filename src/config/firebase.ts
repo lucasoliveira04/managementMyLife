@@ -1,5 +1,5 @@
 import { initializeApp, getApps, getApp } from 'firebase/app';
-import { initializeAuth, getAuth, getReactNativePersistence } from 'firebase/auth';
+import { initializeAuth, getAuth, getReactNativePersistence, inMemoryPersistence, type Auth } from 'firebase/auth';
 import { getFirestore, initializeFirestore } from 'firebase/firestore';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Platform } from 'react-native';
@@ -29,3 +29,17 @@ export const db =
   isNew && Platform.OS !== 'web'
     ? initializeFirestore(app, { experimentalForceLongPolling: true })
     : getFirestore(app);
+
+/**
+ * Auth de um segundo app, so para criar contas de convidados sem derrubar a sessao do dono:
+ * criar um usuario no Firebase entra com ele, e isso aconteceria no app principal.
+ * Fica so na memoria (nao salva sessao).
+ */
+let authConvites: Auth | null = null;
+export function getAuthConvites(): Auth {
+  if (!authConvites) {
+    const secundario = getApps().find((a) => a.name === 'convites') ?? initializeApp(firebaseConfig, 'convites');
+    authConvites = initializeAuth(secundario, { persistence: inMemoryPersistence });
+  }
+  return authConvites;
+}

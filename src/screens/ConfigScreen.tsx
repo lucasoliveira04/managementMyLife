@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Platform, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
 import * as Updates from 'expo-updates';
 import TelaBase from '../components/TelaBase';
+import ConvitesCard from '../components/ConvitesCard';
 import { Botao, Card, Linha } from '../components/ui';
 import * as fs from '../services/firestore';
 import { criarEstilos, useCores, useTema } from '../theme';
@@ -12,9 +13,11 @@ interface Props {
   onSair: () => void;
   /** E-mail da conta conectada. */
   email?: string;
+  /** So o dono do app: mostra a area de convidados. */
+  admin?: boolean;
 }
 
-export default function ConfigScreen({ digitalAtiva, onDesativarDigital, onSair, email }: Props) {
+export default function ConfigScreen({ digitalAtiva, onDesativarDigital, onSair, email, admin }: Props) {
   const s = useEstilos();
   const cores = useCores();
   const { escuro, definirEscuro } = useTema();
@@ -78,6 +81,8 @@ export default function ConfigScreen({ digitalAtiva, onDesativarDigital, onSair,
           />
         </View>
       </Card>
+
+      {admin ? <ConvitesCard /> : null}
 
       <Card titulo="Segurança">
         {email ? <Linha rotulo="Conta" valor={email} /> : null}

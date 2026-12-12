@@ -20,10 +20,11 @@ pessoal, não há prazo contratual nem programa de recompensas.
 
 ## Como os dados são protegidos
 
-- **Autenticação**: Firebase Authentication com e-mail e senha. O uso é **por convite**: as contas são criadas por mim
-  no console do Firebase e o app não tem tela de cadastro.
+- **Autenticação**: Firebase Authentication com e-mail e senha. O uso é **por convite**: só o dono do app cria contas
+  (dentro do próprio app) e as regras do Firestore só liberam dados para quem está na lista de convidados ativos.
 - **Autorização**: as regras do Firestore ([`firebase/firestore.rules`](firebase/firestore.rules)) só permitem
-  leitura e escrita em `users/{uid}/...` quando `request.auth.uid == uid`. Todo o resto é negado.
+  leitura e escrita em `users/{uid}/...` quando `request.auth.uid == uid` **e** a conta é do dono ou de um convidado ativo.
+  A lista `convidados` só é escrita pelo dono. Todo o resto é negado.
 - **Biometria**: opcional, só desbloqueia o app neste aparelho (`expo-local-authentication`); o e-mail e a senha
   ficam no armazenamento seguro do sistema (`expo-secure-store`) e nunca em texto no código.
 - **Segredos**: não há segredo no repositório. O `.env` está no `.gitignore`; os tokens de CI (Expo, conta de

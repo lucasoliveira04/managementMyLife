@@ -136,3 +136,12 @@ export interface Carta {
   texto_en?: string;
   texto_es?: string;
 }
+
+/** Pessoa convidada a usar o app (o id e o uid da conta no Firebase Auth). So o dono ve a lista. */
+export interface Convidado {
+  id: string;
+  nome: string;
+  email: string;
+  ativo: boolean; // false = acesso aos dados bloqueado
+  criadoEm: string; // ISO
+}

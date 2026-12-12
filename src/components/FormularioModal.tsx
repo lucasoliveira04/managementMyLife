@@ -15,6 +15,9 @@ import { textoParaMes } from '../utils/carreira';
 import { parseBRL } from '../utils/money';
 import { Botao, Campo, Chip } from './ui';
 
+/** Lance de `onSalvar` para mostrar uma mensagem especifica no formulario (em vez da generica). */
+export class ErroDeFormulario extends Error {}
+
 export interface CampoForm {
   chave: string;
   rotulo: string;
@@ -103,8 +106,8 @@ export default function FormularioModal({
     setErro('');
     try {
       await onSalvar(valores);
-    } catch {
-      setErro('Não foi possível salvar. Verifique a conexão.');
+    } catch (e) {
+      setErro(e instanceof ErroDeFormulario ? e.message : 'Não foi possível salvar. Verifique a conexão.');
       setSalvando(false);
     }
   };

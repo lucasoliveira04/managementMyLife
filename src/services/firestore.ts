@@ -19,6 +19,7 @@ import type {
   Cartao,
   ChavePix,
   CompraParcelada,
+  Convidado,
   Centavos,
   Essencial,
   Experiencia,
@@ -244,3 +245,18 @@ export const removerCompra = (id: string) => deleteDoc(ref('compras', id));
 function semUndefined<T extends object>(o: T): T {
   return Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined)) as T;
 }
+
+// ---- Convidados (so o dono do app; ver firebase/firestore.rules) ----
+export const ouvirConvidados = (cb: (c: Convidado[]) => void, onErro?: Erro) =>
+  onSnapshot(
+    collection(db, 'convidados'),
+    (snap) => cb(snap.docs.map((d) => ({ id: d.id, ...(d.data() as DocumentData) }) as Convidado)),
+    onErro,
+  );
+
+/** O id do documento e o uid da conta criada. */
+export const salvarConvidado = (uidConvidado: string, c: Omit<Convidado, 'id'>) =>
+  setDoc(doc(db, 'convidados', uidConvidado), c);
+
+export const atualizarConvidado = (uidConvidado: string, c: Partial<Omit<Convidado, 'id'>>) =>
+  updateDoc(doc(db, 'convidados', uidConvidado), c);

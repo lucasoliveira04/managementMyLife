@@ -1,11 +1,12 @@
 import React, { useEffect, useState } from 'react';
-import { Platform, Pressable, Share, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import TelaBase from '../components/TelaBase';
 import BotaoOlho from '../components/BotaoOlho';
 import { useBRL } from '../navigation/PrivacidadeContext';
 import FormularioModal, { type CampoForm } from '../components/FormularioModal';
 import { Botao, Card, Chip } from '../components/ui';
 import * as fs from '../services/firestore';
+import { copiarOuCompartilhar } from '../services/compartilhar';
 import type { Cartao, ChavePix, CompraParcelada } from '../types';
 import { centavosParaTexto, parseBRL } from '../utils/money';
 import { mesAtual, rotuloMes } from '../utils/mes';
@@ -32,16 +33,6 @@ const CAMPOS_PIX: CampoForm[] = [
 function diaDoMes(t: string): number | undefined {
   const n = Math.floor(Number(t.replace(/\D/g, '')));
   return n >= 1 && n <= 31 ? n : undefined;
-}
-
-/** Copia na web; no celular abre o menu de compartilhar (sem modulo nativo extra). */
-async function copiarChave(texto: string): Promise<'copiado' | 'compartilhado'> {
-  if (Platform.OS === 'web' && typeof navigator !== 'undefined' && navigator.clipboard) {
-    await navigator.clipboard.writeText(texto);
-    return 'copiado';
-  }
-  await Share.share({ message: texto });
-  return 'compartilhado';
 }
 
 type Aba = 'cartoes' | 'pix';
@@ -123,7 +114,7 @@ export default function CarteiraScreen() {
   const copiar = async (c: ChavePix) => {
     setAviso('');
     try {
-      const r = await copiarChave(c.chave);
+      const r = await copiarOuCompartilhar(c.chave);
       setAviso(r === 'copiado' ? `Chave "${c.apelido}" copiada.` : '');
     } catch {
       setAviso('Não foi possível copiar a chave.');
