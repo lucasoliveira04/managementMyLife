@@ -28,8 +28,9 @@ nem grava nada e some de vista. Quem escreve em `convidados` é somente o dono.
 
 1. No app: **Configurações** > **Convidados** > **+ Convidar pessoa** (só aparece para o dono).
 2. Informe nome e e-mail. A senha temporária é gerada (ou digite uma, com 6+ caracteres).
-3. Toque em **Compartilhar convite** e mande e-mail e senha para a pessoa, junto com o APK ou o link da web.
-   A senha só aparece naquele momento.
+3. Toque em **Compartilhar convite**: a mensagem já traz o **link para baixar o APK** (a release mais nova no GitHub), o e-mail e a senha.
+   A senha só aparece naquele momento. Antes de convidar, confirme que a release mais nova tem o APK com o código atual
+   (rode o workflow **Deploy** depois de mudanças nativas ou quando o app mudar muito).
 4. A pessoa entra, pode trocar a senha em **Esqueci a senha** e ativar a digital. Ela começa com tudo vazio.
 
 ## Gerenciar o acesso

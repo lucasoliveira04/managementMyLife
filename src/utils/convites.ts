@@ -18,10 +18,13 @@ export function validarConvite(nome: string, email: string, senha: string): stri
 }
 
 /** Mensagem pronta para mandar para a pessoa. */
-export function textoDoConvite(nome: string, email: string, senha: string): string {
+export function textoDoConvite(nome: string, email: string, senha: string, linkDoApp?: string): string {
   return [
     `Oi, ${nome.trim().split(/\s+/)[0]}! Você foi convidado(a) para o Lucas Hub.`,
     '',
+    ...(linkDoApp
+      ? [`1) Baixe e instale o app (Android): ${linkDoApp}`, '   Na página, toque no arquivo .apk em "Assets".', '', '2) Entre com estes dados:']
+      : []),
     `E-mail: ${email}`,
     `Senha temporária: ${senha}`,
     '',

@@ -5,6 +5,7 @@ import { Botao, Card } from './ui';
 import * as fs from '../services/firestore';
 import { criarConvidado, enviarRedefinicao } from '../services/convites';
 import { copiarOuCompartilhar } from '../services/compartilhar';
+import { LINK_DO_APP } from '../config/admin';
 import type { Convidado } from '../types';
 import { erroDoConvite, gerarSenha, textoDoConvite, validarConvite } from '../utils/convites';
 import { criarEstilos, useCores } from '../theme';
@@ -64,7 +65,7 @@ export default function ConvitesCard() {
   const compartilhar = async () => {
     if (!convite) return;
     try {
-      const r = await copiarOuCompartilhar(textoDoConvite(convite.nome, convite.email, convite.senha));
+      const r = await copiarOuCompartilhar(textoDoConvite(convite.nome, convite.email, convite.senha, LINK_DO_APP));
       setAviso(r === 'copiado' ? 'Convite copiado.' : '');
     } catch {
       setAviso('Não foi possível compartilhar.');
