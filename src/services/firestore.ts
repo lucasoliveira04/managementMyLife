@@ -16,6 +16,9 @@ import {
 } from 'firebase/firestore';
 import { auth, db } from '../config/firebase';
 import type {
+  Cartao,
+  ChavePix,
+  CompraParcelada,
   Centavos,
   Essencial,
   Experiencia,
@@ -37,6 +40,7 @@ const col = (nome: string) => collection(db, 'users', uid(), nome);
 const ref = (nome: string, id: string) => doc(db, 'users', uid(), nome, id);
 
 type Erro = (e: Error) => void;
+
 
 function ouvir<T>(
   nome: string,
@@ -210,3 +214,33 @@ export const ouvirCarta = (cb: (c: Carta) => void, onErro?: Erro) =>
   onSnapshot(ref('carreira', 'carta'), (s) => cb((s.data() as Carta) ?? {}), onErro);
 
 export const salvarCarta = (c: Partial<Carta>) => setDoc(ref('carreira', 'carta'), c, { merge: true });
+
+// ---- Cartoes de credito ----
+export const ouvirCartoes = (cb: (c: Cartao[]) => void, onErro?: Erro) =>
+  ouvir<Cartao>('cartoes', cb, onErro);
+export const adicionarCartao = (c: Omit<Cartao, 'id'>) => addDoc(col('cartoes'), semUndefined(c));
+export const atualizarCartao = (id: string, c: Partial<Omit<Cartao, 'id'>>) =>
+  updateDoc(ref('cartoes', id), semUndefined(c));
+export const removerCartao = (id: string) => deleteDoc(ref('cartoes', id));
+
+// ---- Chaves Pix ----
+export const ouvirChavesPix = (cb: (c: ChavePix[]) => void, onErro?: Erro) =>
+  ouvir<ChavePix>('chavesPix', cb, onErro);
+export const adicionarChavePix = (c: Omit<ChavePix, 'id'>) => addDoc(col('chavesPix'), semUndefined(c));
+export const atualizarChavePix = (id: string, c: Partial<Omit<ChavePix, 'id'>>) =>
+  updateDoc(ref('chavesPix', id), semUndefined(c));
+export const removerChavePix = (id: string) => deleteDoc(ref('chavesPix', id));
+
+// ---- Compras parceladas (as parcelas sao calculadas, nao ficam no banco) ----
+export const ouvirCompras = (cb: (c: CompraParcelada[]) => void, onErro?: Erro) =>
+  ouvir<CompraParcelada>('compras', cb, onErro);
+export const adicionarCompra = (c: Omit<CompraParcelada, 'id'>) =>
+  addDoc(col('compras'), semUndefined(c));
+export const atualizarCompra = (id: string, c: Partial<Omit<CompraParcelada, 'id'>>) =>
+  updateDoc(ref('compras', id), semUndefined(c));
+export const removerCompra = (id: string) => deleteDoc(ref('compras', id));
+
+/** O Firestore recusa `undefined`: tira os campos sem valor. */
+function semUndefined<T extends object>(o: T): T {
+  return Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined)) as T;
+}

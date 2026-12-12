@@ -8,8 +8,11 @@ import AFazeresScreen from '../screens/AFazeresScreen';
 import ResumoScreen from '../screens/ResumoScreen';
 import MesScreen from '../screens/MesScreen';
 import LancamentosScreen from '../screens/LancamentosScreen';
+import ParcelasScreen from '../screens/ParcelasScreen';
+import CarteiraScreen from '../screens/CarteiraScreen';
 import ReservaScreen from '../screens/ReservaScreen';
 import ConfigScreen from '../screens/ConfigScreen';
+import { ProvedorPrivacidade } from './PrivacidadeContext';
 import { useCores } from '../theme';
 import { mesAtual } from '../utils/mes';
 
@@ -70,8 +73,10 @@ export default function AppNavigator({ digitalAtiva, onDesativarDigital, onSair 
       <>
         <View style={{ flex: 1 }}>
           {rota === 'resumo' && <ResumoScreen onAbrirMes={abrirMes} />}
-          {rota === 'mes' && <MesScreen mes={mes} setMes={setMes} />}
+          {rota === 'mes' && <MesScreen mes={mes} setMes={setMes} onAbrirParcelas={() => setRota('parcelas')} />}
           {rota === 'lancamentos' && <LancamentosScreen />}
+          {rota === 'parcelas' && <ParcelasScreen />}
+          {rota === 'carteira' && <CarteiraScreen />}
           {rota === 'reserva' && <ReservaScreen />}
           {rota === 'config' && config}
         </View>
@@ -81,11 +86,13 @@ export default function AppNavigator({ digitalAtiva, onDesativarDigital, onSair 
   }
 
   return (
+    <ProvedorPrivacidade>
     <View style={{ flex: 1, backgroundColor: cores.bg }}>
       {/* Fora da tela inicial, todas as telas mostram "‹ Início". */}
       <VoltarContext.Provider value={area === 'inicio' ? null : voltarAoInicio}>
         {conteudo}
       </VoltarContext.Provider>
     </View>
+    </ProvedorPrivacidade>
   );
 }

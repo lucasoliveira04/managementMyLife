@@ -3,26 +3,34 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import SeletorMes from '../components/SeletorMes';
 import TelaBase from '../components/TelaBase';
+import BotaoOlho from '../components/BotaoOlho';
+import { useBRL } from '../navigation/PrivacidadeContext';
 import GastoModal, { type DadosGasto } from '../components/GastoModal';
 import { Barra, Botao, Campo, Card, Linha } from '../components/ui';
 import * as fs from '../services/firestore';
-import type { Fonte, Lancamento } from '../types';
+import type { Cartao, CompraParcelada, Fonte, Lancamento } from '../types';
 import { resumoDoMes } from '../utils/calc';
-import { formatBRL, formatPct, parseBRL } from '../utils/money';
+import { formatPct, parseBRL } from '../utils/money';
 import { deslocarMes, rotuloMes } from '../utils/mes';
+import { criarCronograma, parcelasDoMes } from '../utils/parcelas';
 import { criarEstilos, useCores } from '../theme';
 
 // Aba mensal da planilha (ex.: "Nov.2026"): resumo, saldo por origem e gastos do mes.
 interface Props {
   mes: string;
   setMes: (mes: string) => void;
+  /** Abre a aba Parcelas (para ver/adiar a compra de uma parcela). */
+  onAbrirParcelas?: () => void;
 }
 
-export default function MesScreen({ mes, setMes }: Props) {
+export default function MesScreen({ mes, setMes, onAbrirParcelas }: Props) {
   const s = useEstilos();
+  const brl = useBRL();
   const cores = useCores();
   const [fontes, setFontes] = useState<Fonte[] | null>(null);
   const [lancs, setLancs] = useState<Lancamento[] | null>(null);
+  const [compras, setCompras] = useState<CompraParcelada[]>([]);
+  const [cartoes, setCartoes] = useState<Cartao[]>([]);
   const [receitas, setReceitas] = useState<Record<string, number>>({});
   const [erro, setErro] = useState('');
   const [aviso, setAviso] = useState('');
@@ -34,6 +42,14 @@ export default function MesScreen({ mes, setMes }: Props) {
 
   useEffect(() => fs.ouvirFontes(setFontes, falha), []);
   useEffect(() => {
+    const a = fs.ouvirCompras(setCompras, falha);
+    const b = fs.ouvirCartoes(setCartoes, falha);
+    return () => {
+      a();
+      b();
+    };
+  }, []);
+  useEffect(() => {
     setLancs(null);
     setErro('');
     const a = fs.ouvirLancamentos(mes, setLancs, falha);
@@ -44,17 +60,22 @@ export default function MesScreen({ mes, setMes }: Props) {
     };
   }, [mes]);
 
+  // As parcelas do mes entram como gastos (nao editaveis aqui; ver aba Parcelas).
+  const todos = useMemo(
+    () => (lancs === null ? null : [...lancs, ...parcelasDoMes(compras, mes)]),
+    [lancs, compras, mes],
+  );
   const resumo = useMemo(
-    () => resumoDoMes(fontes ?? [], lancs ?? [], receitas),
-    [fontes, lancs, receitas],
+    () => resumoDoMes(fontes ?? [], todos ?? [], receitas),
+    [fontes, todos, receitas],
   );
   const nomeFonte = (id: string) => fontes?.find((f) => f.id === id)?.nome ?? '—';
-  const carregando = fontes === null || lancs === null;
+  const carregando = fontes === null || todos === null;
 
   // Ordem de lancamento (do mais antigo ao mais novo), como na planilha.
   const lista = useMemo(
-    () => [...(lancs ?? [])].sort((a, b) => (a.data ?? '').localeCompare(b.data ?? '')),
-    [lancs],
+    () => [...(todos ?? [])].sort((a, b) => (a.data ?? '').localeCompare(b.data ?? '')),
+    [todos],
   );
 
   const abrirNovo = () => {
@@ -69,9 +90,21 @@ export default function MesScreen({ mes, setMes }: Props) {
 
   const salvar = async (d: DadosGasto) => {
     if (editando) {
-      await fs.atualizarLancamento(editando.id, d);
+      const { parcelado: _p, ...dados } = d;
+      await fs.atualizarLancamento(editando.id, dados);
+    } else if (d.parcelado) {
+      await fs.adicionarCompra({
+        descricao: d.descricao,
+        valorTotal: d.valor,
+        parcelas: d.parcelado.parcelas,
+        mesesParcelas: criarCronograma(d.parcelado.primeiroMes, d.parcelado.parcelas),
+        fonteId: d.fonteId,
+        cartaoId: d.parcelado.cartaoId,
+        criadoEm: new Date().toISOString(),
+      });
     } else {
-      await fs.adicionarLancamento({ ...d, mes, data: new Date().toISOString() });
+      const { parcelado: _p, ...dados } = d;
+      await fs.adicionarLancamento({ ...dados, mes, data: new Date().toISOString() });
     }
     fechar();
   };
@@ -97,7 +130,7 @@ export default function MesScreen({ mes, setMes }: Props) {
 
   return (
     <>
-      <TelaBase titulo="Gestão do mês" subtitulo="Resumo, saldo por origem e gastos">
+      <TelaBase titulo="Gestão do mês" subtitulo="Resumo, saldo por origem e gastos" acao={<BotaoOlho />}>
         <SeletorMes mes={mes} onMudar={setMes} />
 
         {erro ? <Text style={s.erro}>{erro}</Text> : null}
@@ -109,11 +142,11 @@ export default function MesScreen({ mes, setMes }: Props) {
         ) : (
           <>
             <Card titulo="Resumo geral do mês">
-              <Linha rotulo="Total de receitas" valor={formatBRL(resumo.receitas)} />
-              <Linha rotulo="Total de gastos" valor={formatBRL(resumo.gastos)} />
+              <Linha rotulo="Total de receitas" valor={brl(resumo.receitas)} />
+              <Linha rotulo="Total de gastos" valor={brl(resumo.gastos)} />
               <Linha
                 rotulo="Saldo total restante"
-                valor={formatBRL(resumo.saldo)}
+                valor={brl(resumo.saldo)}
                 cor={resumo.saldo < 0 ? cores.ruim : cores.ok}
                 forte
               />
@@ -122,25 +155,25 @@ export default function MesScreen({ mes, setMes }: Props) {
                 progresso={resumo.rendaComprometida}
                 cor={resumo.rendaComprometida > 1 ? cores.ruim : cores.primaria}
               />
-              <Linha rotulo="Guardado na reserva" valor={formatBRL(resumo.guardadoNaReserva)} />
+              <Linha rotulo="Guardado na reserva" valor={brl(resumo.guardadoNaReserva)} />
             </Card>
 
             <Card titulo="Saldo por origem">
               {resumo.porFonte.map((f) => (
                 <View key={f.fonte.id} style={s.origem}>
                   <Text style={s.origemNome}>{f.fonte.nome}</Text>
-                  <Linha rotulo="Receita" valor={formatBRL(f.receita)} />
-                  <Linha rotulo="Gasto" valor={formatBRL(f.gasto)} />
+                  <Linha rotulo="Receita" valor={brl(f.receita)} />
+                  <Linha rotulo="Gasto" valor={brl(f.gasto)} />
                   <Linha
                     rotulo="Sobrou"
-                    valor={formatBRL(f.sobrou)}
+                    valor={brl(f.sobrou)}
                     cor={f.sobrou < 0 ? cores.ruim : cores.ok}
                     forte
                   />
                 </View>
               ))}
               <View style={s.totalLinha}>
-                <Linha rotulo="Total sobrou" valor={formatBRL(resumo.saldo)} forte />
+                <Linha rotulo="Total sobrou" valor={brl(resumo.saldo)} forte />
               </View>
             </Card>
 
@@ -156,8 +189,8 @@ export default function MesScreen({ mes, setMes }: Props) {
                 lista.map((l, i) => (
                   <Pressable
                     key={l.id}
-                    onPress={() => abrirEdicao(l)}
-                    accessibilityLabel={`Editar ${l.descricao}`}
+                    onPress={() => (l.compraId ? onAbrirParcelas?.() : abrirEdicao(l))}
+                    accessibilityLabel={l.compraId ? `Ver parcelas de ${l.descricao}` : `Editar ${l.descricao}`}
                     style={({ pressed }) => [
                       s.item,
                       i === lista.length - 1 && { borderBottomWidth: 0 },
@@ -170,14 +203,15 @@ export default function MesScreen({ mes, setMes }: Props) {
                         {nomeFonte(l.fonteId)} ·{' '}
                         {formatPct(resumo.gastos > 0 ? l.valor / resumo.gastos : 0)} do total
                       </Text>
-                      {l.reserva || l.recorrente ? (
+                      {l.reserva || l.recorrente || l.compraId ? (
                         <View style={s.tags}>
+                          {l.compraId ? <Tag texto={`Parcela ${l.parcela}/${l.parcelas}`} icone="card" /> : null}
                           {l.reserva ? <Tag texto="Reserva" icone="shield-checkmark" /> : null}
                           {l.recorrente ? <Tag texto="Recorrente" icone="repeat" /> : null}
                         </View>
                       ) : null}
                     </View>
-                    <Text style={s.itemValor}>{formatBRL(l.valor)}</Text>
+                    <Text style={s.itemValor}>{brl(l.valor)}</Text>
                   </Pressable>
                 ))
               )}
@@ -189,6 +223,8 @@ export default function MesScreen({ mes, setMes }: Props) {
       <GastoModal
         visivel={modalAberto}
         fontes={fontes ?? []}
+        cartoes={cartoes}
+        mes={mes}
         editando={editando}
         onSalvar={salvar}
         onExcluir={editando ? excluir : undefined}

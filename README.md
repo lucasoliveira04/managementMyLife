@@ -11,7 +11,7 @@ A tela inicial é um hub com três áreas:
 
 | Área | O que tem |
 | --- | --- |
-| **Financeiro** | Resumo do mês, fontes de renda, lançamentos, reserva de emergência (manual) e gastos essenciais. Valores guardados em centavos, navegação por mês. |
+| **Financeiro** | Resumo do mês, fontes de renda, lançamentos, reserva de emergência (manual) e gastos essenciais. Valores guardados em centavos, navegação por mês. **Compras parceladas** (as parcelas entram nos meses seguintes, com opção de adiar), **Carteira** com cartões e chaves Pix. |
 | **A fazeres** | Tarefas com visão do dia, da semana e do mês (calendário). |
 | **Carreira** | Perfil, experiências, formação, **currículo** e **carta de apresentação**, com **PDF** e idiomas **PT-BR / EN-US / ES**. |
 

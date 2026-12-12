@@ -10,9 +10,11 @@ import {
   Text,
   View,
 } from 'react-native';
-import type { Fonte, Lancamento } from '../types';
+import type { Cartao, Fonte, Lancamento } from '../types';
 import { centavosParaTexto, formatBRL, parseBRL } from '../utils/money';
 import { criarEstilos } from '../theme';
+import { deslocarMes, mesAtual, rotuloMes } from '../utils/mes';
+import { dividirParcelas, primeiroMesDaCompra } from '../utils/parcelas';
 import { Botao, Campo, Chip } from './ui';
 
 export interface DadosGasto {
@@ -21,11 +23,18 @@ export interface DadosGasto {
   fonteId: string;
   reserva: boolean;
   recorrente: boolean;
+  /** Preenchido quando e uma compra parcelada: `valor` passa a ser o valor total. */
+  parcelado?: { parcelas: number; cartaoId?: string; primeiroMes: string };
 }
 
 interface Props {
   visivel: boolean;
   fontes: Fonte[];
+  cartoes?: Cartao[];
+  /** Abre ja com "Compra parcelada" ligado. */
+  parceladoInicial?: boolean;
+  /** Mes aberto na tela; a 1a parcela pode cair nele ou no seguinte. */
+  mes?: string;
   /** Se informado, o formulario edita este gasto; senao cria um novo. */
   editando?: Lancamento | null;
   onSalvar: (dados: DadosGasto) => Promise<void>;
@@ -36,6 +45,9 @@ interface Props {
 export default function GastoModal({
   visivel,
   fontes,
+  cartoes = [],
+  parceladoInicial = false,
+  mes = mesAtual(),
   editando,
   onSalvar,
   onExcluir,
@@ -47,6 +59,10 @@ export default function GastoModal({
   const [fonteId, setFonteId] = useState('');
   const [reserva, setReserva] = useState(false);
   const [recorrente, setRecorrente] = useState(false);
+  const [parcelado, setParcelado] = useState(false);
+  const [qtdParcelas, setQtdParcelas] = useState('');
+  const [cartaoId, setCartaoId] = useState('');
+  const [primeiroMes, setPrimeiroMes] = useState(mes);
   const [erro, setErro] = useState('');
   const [salvando, setSalvando] = useState(false);
   const [confirmaExcluir, setConfirmaExcluir] = useState(false);
@@ -59,21 +75,47 @@ export default function GastoModal({
     setFonteId(editando?.fonteId ?? fontes[0]?.id ?? '');
     setReserva(editando?.reserva ?? false);
     setRecorrente(editando?.recorrente ?? false);
+    setParcelado(parceladoInicial && !editando);
+    setQtdParcelas('');
+    setCartaoId('');
+    setPrimeiroMes(mes);
     setErro('');
     setSalvando(false);
     setConfirmaExcluir(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [visivel, editando, fontes]);
 
   const centavos = parseBRL(valor);
+  const n = Math.floor(Number(qtdParcelas.replace(/\D/g, '')) || 0);
+  const parcelasValidas = n >= 2 && n <= 60;
+  const valoresParcelas = parcelado && parcelasValidas ? dividirParcelas(centavos, n) : [];
+
+  /** Ao escolher o cartao, sugere o mes da fatura conforme o dia de fechamento. */
+  const escolherCartao = (id: string) => {
+    setCartaoId(id);
+    const c = cartoes.find((x) => x.id === id);
+    if (mes === mesAtual()) setPrimeiroMes(primeiroMesDaCompra(new Date(), c?.diaFechamento));
+  };
 
   const salvar = async () => {
     if (!descricao.trim()) return setErro('Informe o nome do gasto.');
     if (centavos <= 0) return setErro('Informe um valor maior que zero.');
     if (!fonteId) return setErro('Escolha a origem do gasto.');
+    const ehParcelado = parcelado && !editando;
+    if (ehParcelado && !parcelasValidas) return setErro('Informe entre 2 e 60 parcelas.');
     setSalvando(true);
     setErro('');
     try {
-      await onSalvar({ descricao: descricao.trim(), valor: centavos, fonteId, reserva, recorrente });
+      await onSalvar({
+        descricao: descricao.trim(),
+        valor: centavos,
+        fonteId,
+        reserva: ehParcelado ? false : reserva,
+        recorrente: ehParcelado ? false : recorrente,
+        ...(ehParcelado
+          ? { parcelado: { parcelas: n, cartaoId: cartaoId || undefined, primeiroMes } }
+          : {}),
+      });
     } catch {
       setErro('Não foi possível salvar. Verifique a conexão.');
       setSalvando(false);
@@ -100,17 +142,27 @@ export default function GastoModal({
         <Pressable style={s.toque} onPress={onFechar} />
         <View style={s.folha}>
           <ScrollView keyboardShouldPersistTaps="handled">
-            <Text style={s.titulo}>{editando ? 'Editar gasto' : 'Novo gasto'}</Text>
+            <Text style={s.titulo}>{editando ? 'Editar gasto' : parcelado ? 'Nova compra parcelada' : 'Novo gasto'}</Text>
 
             <Campo rotulo="Gasto" value={descricao} onChangeText={setDescricao} placeholder="Ex.: Internet" />
             <Campo
-              rotulo="Valor (R$)"
+              rotulo={parcelado && !editando ? 'Valor total da compra (R$)' : 'Valor (R$)'}
               value={valor}
               onChangeText={setValor}
               keyboardType="decimal-pad"
               placeholder="0,00"
             />
-            {centavos > 0 ? <Text style={s.previa}>{formatBRL(centavos)}</Text> : null}
+            {centavos > 0 ? (
+              <Text style={s.previa}>
+                {valoresParcelas.length
+                  ? `${n}x de ${formatBRL(valoresParcelas[0])}${
+                      valoresParcelas[n - 1] !== valoresParcelas[0]
+                        ? ` (última ${formatBRL(valoresParcelas[n - 1])})`
+                        : ''
+                    }`
+                  : formatBRL(centavos)}
+              </Text>
+            ) : null}
 
             <Text style={s.rotulo}>Origem</Text>
             <View style={s.chips}>
@@ -119,6 +171,46 @@ export default function GastoModal({
               ))}
             </View>
 
+            {!editando ? (
+              <View style={s.opcao}>
+                <View style={{ flex: 1 }}>
+                  <Text style={s.opcaoTitulo}>Compra parcelada?</Text>
+                  <Text style={s.opcaoAjuda}>As parcelas entram automaticamente nos próximos meses.</Text>
+                </View>
+                <Switch value={parcelado} onValueChange={setParcelado} accessibilityLabel="Compra parcelada" />
+              </View>
+            ) : null}
+
+            {parcelado && !editando ? (
+              <>
+                <Campo
+                  rotulo="Quantidade de parcelas"
+                  value={qtdParcelas}
+                  onChangeText={setQtdParcelas}
+                  keyboardType="number-pad"
+                  placeholder="Ex.: 6"
+                />
+                <Text style={s.rotulo}>Cartão</Text>
+                <View style={s.chips}>
+                  <Chip texto="Sem cartão" ativo={!cartaoId} onPress={() => escolherCartao('')} />
+                  {cartoes.map((c) => (
+                    <Chip key={c.id} texto={c.nome} ativo={cartaoId === c.id} onPress={() => escolherCartao(c.id)} />
+                  ))}
+                </View>
+                {cartoes.length === 0 ? (
+                  <Text style={s.opcaoAjuda}>Cadastre seus cartões na aba Parcelas para relacionar a compra.</Text>
+                ) : null}
+                <Text style={s.rotulo}>Primeira parcela em</Text>
+                <View style={s.chips}>
+                  {[mes, deslocarMes(mes, 1)].map((m) => (
+                    <Chip key={m} texto={rotuloMes(m)} ativo={primeiroMes === m} onPress={() => setPrimeiroMes(m)} />
+                  ))}
+                </View>
+              </>
+            ) : null}
+
+            {!parcelado || editando ? (
+              <>
             <View style={s.opcao}>
               <View style={{ flex: 1 }}>
                 <Text style={s.opcaoTitulo}>Vai para a reserva?</Text>
@@ -133,6 +225,8 @@ export default function GastoModal({
               </View>
               <Switch value={recorrente} onValueChange={setRecorrente} />
             </View>
+              </>
+            ) : null}
 
             {erro ? <Text style={s.erro}>{erro}</Text> : null}
 
