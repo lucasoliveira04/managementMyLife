@@ -20,12 +20,12 @@ pessoal, não há prazo contratual nem programa de recompensas.
 
 ## Como os dados são protegidos
 
-- **Autenticação**: Firebase Authentication com um único usuário (e-mail + senha, chamada de "master secret" no app).
-  O cadastro de novos usuários não é oferecido pelo app.
+- **Autenticação**: Firebase Authentication com e-mail e senha. O uso é **por convite**: as contas são criadas por mim
+  no console do Firebase e o app não tem tela de cadastro.
 - **Autorização**: as regras do Firestore ([`firebase/firestore.rules`](firebase/firestore.rules)) só permitem
   leitura e escrita em `users/{uid}/...` quando `request.auth.uid == uid`. Todo o resto é negado.
-- **Biometria**: opcional, só desbloqueia o app neste aparelho (`expo-local-authentication`); a credencial
-  fica no armazenamento seguro do sistema (`expo-secure-store`) e nunca em texto no código.
+- **Biometria**: opcional, só desbloqueia o app neste aparelho (`expo-local-authentication`); o e-mail e a senha
+  ficam no armazenamento seguro do sistema (`expo-secure-store`) e nunca em texto no código.
 - **Segredos**: não há segredo no repositório. O `.env` está no `.gitignore`; os tokens de CI (Expo, conta de
   serviço do Firebase) ficam em **GitHub Secrets**.
 - **Chaves do Firebase no app**: as variáveis `EXPO_PUBLIC_*` (apiKey, projectId etc.) são identificadores
@@ -34,9 +34,9 @@ pessoal, não há prazo contratual nem programa de recompensas.
 
 ## Se algo vazar
 
-Se uma credencial for exposta (por exemplo, a master secret ou um token):
+Se uma credencial for exposta (por exemplo, a senha de uma conta ou um token):
 
-1. Troque a senha do usuário no Firebase Authentication e revogue os tokens/secrets afetados (Expo, GitHub, Firebase).
+1. Troque a senha da conta afetada no Firebase Authentication (ou desative/exclua a conta) e revogue os tokens/secrets afetados (Expo, GitHub, Firebase).
 2. Remova o conteúdo do histórico do Git, se estiver versionado, e force a atualização do remoto.
 3. Confira os acessos recentes no console do Firebase.
 

@@ -11,11 +11,11 @@ import {
 } from 'react-native';
 import { signInWithEmailAndPassword } from 'firebase/auth';
 import { auth } from '../config/firebase';
-import { biometriaAtiva, lerSecretComBiometria } from '../services/biometria';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { biometriaAtiva, lerCredencialComBiometria, type Credencial } from '../services/biometria';
 
 import { criarEstilos, useCores } from '../theme';
-// E-mail fixo do unico usuario do app; a "master secret" e a senha dele.
-const LOGIN_EMAIL = process.env.EXPO_PUBLIC_LOGIN_EMAIL ?? 'master@minhavida.app';
+const CHAVE_ULTIMO_EMAIL = 'minhavida.ultimo_email';
 
 function mensagemDeErro(codigo?: string): string {
   switch (codigo) {
@@ -23,7 +23,9 @@ function mensagemDeErro(codigo?: string): string {
     case 'auth/wrong-password':
     case 'auth/invalid-login-credentials':
     case 'auth/user-not-found':
-      return 'Master secret incorreta.';
+      return 'E-mail ou senha incorretos.';
+    case 'auth/invalid-email':
+      return 'E-mail inválido.';
     case 'auth/too-many-requests':
       return 'Muitas tentativas. Aguarde alguns minutos e tente de novo.';
     case 'auth/network-request-failed':
@@ -34,13 +36,14 @@ function mensagemDeErro(codigo?: string): string {
 }
 
 interface Props {
-  /** Chamado quando o login com a secret digitada deu certo (para oferecer a digital). */
-  onLoginComSecret?: (secret: string) => void;
+  /** Chamado quando o login com e-mail e senha digitados deu certo (para oferecer a digital). */
+  onLoginComSenha?: (credencial: Credencial) => void;
 }
 
-export default function LoginScreen({ onLoginComSecret }: Props) {
+export default function LoginScreen({ onLoginComSenha }: Props) {
   const s = useEstilos();
   const cores = useCores();
+  const [email, setEmail] = useState('');
   const [secret, setSecret] = useState('');
   const [visivel, setVisivel] = useState(false);
   const [erro, setErro] = useState('');
@@ -49,18 +52,18 @@ export default function LoginScreen({ onLoginComSecret }: Props) {
 
   const entrarComDigital = async () => {
     setErro('');
-    const guardada = await lerSecretComBiometria();
+    const guardada = await lerCredencialComBiometria();
     if (!guardada) {
-      setErro('Não foi possível usar a digital. Digite a master secret.');
+      setErro('Não foi possível usar a digital. Digite o e-mail e a senha.');
       return;
     }
     setEntrando(true);
     try {
-      await signInWithEmailAndPassword(auth, LOGIN_EMAIL, guardada);
+      await signInWithEmailAndPassword(auth, guardada.email, guardada.senha);
     } catch (e: any) {
       setErro(
         e?.code === 'auth/invalid-credential'
-          ? 'A master secret guardada não vale mais. Digite a nova.'
+          ? 'A senha guardada não vale mais. Digite a nova.'
           : mensagemDeErro(e?.code),
       );
     } finally {
@@ -69,6 +72,9 @@ export default function LoginScreen({ onLoginComSecret }: Props) {
   };
 
   useEffect(() => {
+    AsyncStorage.getItem(CHAVE_ULTIMO_EMAIL)
+      .then((v) => v && setEmail((atual) => atual || v))
+      .catch(() => {});
     biometriaAtiva().then((ativa) => {
       setTemDigital(ativa);
       if (ativa) entrarComDigital();
@@ -78,13 +84,15 @@ export default function LoginScreen({ onLoginComSecret }: Props) {
   }, []);
 
   const entrar = async () => {
+    const emailDigitado = email.trim().toLowerCase();
     const digitada = secret.trim();
-    if (!digitada || entrando) return;
+    if (!emailDigitado || !digitada || entrando) return;
     setEntrando(true);
     setErro('');
     try {
-      await signInWithEmailAndPassword(auth, LOGIN_EMAIL, digitada);
-      onLoginComSecret?.(digitada);
+      await signInWithEmailAndPassword(auth, emailDigitado, digitada);
+      AsyncStorage.setItem(CHAVE_ULTIMO_EMAIL, emailDigitado).catch(() => {});
+      onLoginComSenha?.({ email: emailDigitado, senha: digitada });
     } catch (e: any) {
       setErro(mensagemDeErro(e?.code));
     } finally {
@@ -99,7 +107,26 @@ export default function LoginScreen({ onLoginComSecret }: Props) {
     >
       <View style={s.caixa}>
         <Text style={s.titulo}>Lucas Hub</Text>
-        <Text style={s.subtitulo}>Digite a master secret para entrar</Text>
+        <Text style={s.subtitulo}>Entre com o e-mail e a senha que você recebeu</Text>
+
+        <View style={[s.campoLinha, { marginBottom: 12 }]}>
+          <TextInput
+            style={s.input}
+            value={email}
+            onChangeText={(t) => {
+              setEmail(t);
+              if (erro) setErro('');
+            }}
+            placeholder="E-mail"
+            placeholderTextColor={cores.placeholder}
+            autoCapitalize="none"
+            autoCorrect={false}
+            autoComplete="email"
+            keyboardType="email-address"
+            textContentType="emailAddress"
+            returnKeyType="next"
+          />
+        </View>
 
         <View style={s.campoLinha}>
           <TextInput
@@ -109,7 +136,7 @@ export default function LoginScreen({ onLoginComSecret }: Props) {
               setSecret(t);
               if (erro) setErro('');
             }}
-            placeholder="Master secret"
+            placeholder="Senha"
             placeholderTextColor={cores.placeholder}
             secureTextEntry={!visivel}
             autoCapitalize="none"
@@ -128,10 +155,10 @@ export default function LoginScreen({ onLoginComSecret }: Props) {
 
         <Pressable
           onPress={entrar}
-          disabled={!secret || entrando}
+          disabled={!email || !secret || entrando}
           style={({ pressed }) => [
             s.botao,
-            (!secret || entrando) && s.botaoDesativado,
+            (!email || !secret || entrando) && s.botaoDesativado,
             pressed && { opacity: 0.85 },
           ]}
         >

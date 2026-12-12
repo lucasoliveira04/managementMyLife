@@ -27,8 +27,8 @@ export default function BiometriaOfertaScreen({ onAtivar, onDepois }: Props) {
         <Text style={s.icone}>☝️</Text>
         <Text style={s.titulo}>Entrar com a digital?</Text>
         <Text style={s.texto}>
-          Nos próximos acessos você entra só com a digital, sem digitar a master secret. A secret
-          fica guardada no cofre do aparelho, protegida pela sua biometria.
+          Nos próximos acessos você entra só com a digital, sem digitar e-mail e senha. Eles
+          ficam guardados no cofre do aparelho, protegidos pela sua biometria.
         </Text>
 
         {erro ? <Text style={s.erro}>{erro}</Text> : null}
