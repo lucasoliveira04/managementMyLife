@@ -18,6 +18,44 @@ export interface Lancamento {
   categoria?: string;
   reserva: boolean;
   recorrente: boolean;
+  // So nas parcelas (geradas a partir de uma CompraParcelada; nao existem no banco como lancamento)
+  compraId?: string;
+  parcela?: number; // 1..parcelas
+  parcelas?: number;
+  cartaoId?: string;
+}
+
+/** Cartao de credito cadastrado, ao qual as compras parceladas se ligam. */
+export interface Cartao {
+  id: string;
+  nome: string; // ex.: "Nubank"
+  limite: Centavos; // 0 = sem limite informado
+  diaFechamento?: number; // 1..31
+  diaVencimento?: number; // 1..31
+}
+
+/** Chave Pix guardada na carteira. */
+export interface ChavePix {
+  id: string;
+  apelido: string; // ex.: "Meu CPF", "Pix do trabalho"
+  tipo: string; // CPF, CNPJ, E-mail, Telefone, Aleatória
+  chave: string;
+  banco?: string;
+}
+
+/**
+ * Compra parcelada. As parcelas nao viram documentos: sao calculadas a partir de
+ * `mesesParcelas` (um mes por parcela), que muda quando uma parcela e adiada.
+ */
+export interface CompraParcelada {
+  id: string;
+  descricao: string;
+  valorTotal: Centavos;
+  parcelas: number;
+  mesesParcelas: string[]; // "2026-11", uma por parcela, na ordem
+  fonteId: string;
+  cartaoId?: string;
+  criadoEm: string; // ISO
 }
 
 export interface ReservaManual {

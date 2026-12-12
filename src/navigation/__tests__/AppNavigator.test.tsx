@@ -13,6 +13,9 @@ jest.mock('../../services/firestore', () => {
     ouvirFontes: ouvir,
     ouvirTodosLancamentos: ouvir,
     ouvirReservaManual: ouvir,
+    ouvirCompras: ouvir,
+    ouvirCartoes: ouvir,
+    ouvirChavesPix: ouvir,
     ouvirEssenciais: ouvir,
     ouvirLancamentos: (_mes: string, cb: (x: unknown[]) => void) => ouvir(cb),
     ouvirReceitasMes: (_mes: string, cb: (x: object) => void) => {

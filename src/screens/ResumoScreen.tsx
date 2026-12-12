@@ -3,7 +3,8 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import TelaBase from '../components/TelaBase';
 import { Barra, Card, Linha } from '../components/ui';
 import * as fs from '../services/firestore';
-import type { Fonte, Lancamento, ReservaManual } from '../types';
+import type { CompraParcelada, Fonte, Lancamento, ReservaManual } from '../types';
+import { parcelasAte } from '../utils/parcelas';
 import { resumosPorMes, totalGuardado, ultimosLancamentos } from '../utils/calc';
 import { formatBRL, formatPct } from '../utils/money';
 import { mesAtual, rotuloMes } from '../utils/mes';
@@ -22,6 +23,7 @@ export default function ResumoScreen({ onAbrirMes }: Props) {
   const cores = useCores();
   const [fontes, setFontes] = useState<Fonte[] | null>(null);
   const [lancs, setLancs] = useState<Lancamento[] | null>(null);
+  const [compras, setCompras] = useState<CompraParcelada[]>([]);
   const [manuais, setManuais] = useState<ReservaManual[]>([]);
   const [erro, setErro] = useState('');
 
@@ -30,23 +32,30 @@ export default function ResumoScreen({ onAbrirMes }: Props) {
     const a = fs.ouvirFontes(setFontes, falha);
     const b = fs.ouvirTodosLancamentos(setLancs, falha);
     const c = fs.ouvirReservaManual(setManuais, falha);
+    const d = fs.ouvirCompras(setCompras, falha);
     return () => {
       a();
       b();
       c();
+      d();
     };
   }, []);
 
-  const carregando = fontes === null || lancs === null;
-  const meses = useMemo(
-    () => resumosPorMes(fontes ?? [], lancs ?? [], mesAtual(), MESES_NO_GRAFICO),
-    [fontes, lancs],
+  // Parcelas ja cobradas (ate o mes atual) contam como gastos; as futuras ficam na aba Parcelas.
+  const gastos = useMemo(
+    () => (lancs === null ? null : [...lancs, ...parcelasAte(compras, mesAtual())]),
+    [lancs, compras],
   );
-  const recentes = useMemo(() => ultimosLancamentos(lancs ?? [], 5), [lancs]);
+  const carregando = fontes === null || gastos === null;
+  const meses = useMemo(
+    () => resumosPorMes(fontes ?? [], gastos ?? [], mesAtual(), MESES_NO_GRAFICO),
+    [fontes, gastos],
+  );
+  const recentes = useMemo(() => ultimosLancamentos(gastos ?? [], 5), [gastos]);
   const guardado = useMemo(() => totalGuardado(lancs ?? [], manuais), [lancs, manuais]);
-  const gastoTotal = useMemo(() => (lancs ?? []).reduce((s, l) => s + l.valor, 0), [lancs]);
+  const gastoTotal = useMemo(() => (gastos ?? []).reduce((s, l) => s + l.valor, 0), [gastos]);
   const nomeFonte = (id: string) => fontes?.find((f) => f.id === id)?.nome ?? '—';
-  const vazio = !carregando && (fontes?.length ?? 0) === 0 && (lancs?.length ?? 0) === 0;
+  const vazio = !carregando && (fontes?.length ?? 0) === 0 && (gastos?.length ?? 0) === 0;
 
   return (
     <TelaBase titulo="Resumo" subtitulo="Visão geral das suas finanças">
@@ -66,7 +75,7 @@ export default function ResumoScreen({ onAbrirMes }: Props) {
           <Card titulo="Visão geral">
             <Linha rotulo="Guardado na reserva" valor={formatBRL(guardado)} cor={cores.ok} forte />
             <Linha rotulo="Total já gasto" valor={formatBRL(gastoTotal)} />
-            <Linha rotulo="Lançamentos" valor={String(lancs?.length ?? 0)} />
+            <Linha rotulo="Lançamentos" valor={String(gastos?.length ?? 0)} />
           </Card>
 
           <Card titulo={`Últimos ${MESES_NO_GRAFICO} meses`}>
