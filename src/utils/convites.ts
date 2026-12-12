@@ -31,6 +31,7 @@ export function textoDoConvite(nome: string, email: string, senha: string): stri
 
 /** Traduz o erro do Firebase ao criar a conta. */
 export function erroDoConvite(codigo?: string): string {
+  codigo = codigo?.toLowerCase();
   switch (codigo) {
     case 'auth/email-already-in-use':
       return 'Esse e-mail já tem conta. Se a pessoa não aparece na lista, apague a conta no console do Firebase e tente de novo.';
@@ -39,12 +40,19 @@ export function erroDoConvite(codigo?: string): string {
     case 'auth/weak-password':
       return 'Senha fraca. Use pelo menos 6 caracteres.';
     case 'auth/operation-not-allowed':
-      return 'O cadastro está desativado no Firebase. Ative o login por e-mail/senha e a criação de contas (veja docs/usuarios.md).';
+      return 'O login por e-mail/senha está desativado no Firebase. Ative em Authentication > Sign-in method.';
+    case 'auth/admin-restricted-operation':
+      return 'A criação de contas está desligada no Firebase. Ligue "Enable create (sign-up)" em Authentication > Settings > User actions.';
+    case 'auth/api-key-not-valid.-please-pass-a-valid-api-key.':
+    case 'auth/invalid-api-key':
+      return 'A chave do Firebase deste app não é válida. Gere o app de novo com as variáveis EXPO_PUBLIC_* corretas.';
+    case 'auth/unauthorized-domain':
+      return 'Este endereço não está autorizado no Firebase. Adicione-o em Authentication > Settings > Authorized domains.';
     case 'auth/network-request-failed':
       return 'Sem conexão com a internet.';
     case 'permission-denied':
       return 'Sem permissão. Publique as regras novas do Firestore (veja docs/usuarios.md).';
     default:
-      return 'Não foi possível criar a conta. Tente novamente.';
+      return `Não foi possível criar a conta. Tente novamente.${codigo ? ` (código: ${codigo})` : ''}`;
   }
 }

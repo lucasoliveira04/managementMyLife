@@ -31,6 +31,8 @@ describe('textoDoConvite / erroDoConvite', () => {
   it('traduz os erros mais comuns', () => {
     expect(erroDoConvite('auth/email-already-in-use')).toMatch(/já tem conta/);
     expect(erroDoConvite('auth/operation-not-allowed')).toMatch(/desativado/);
+    expect(erroDoConvite('auth/admin-restricted-operation')).toMatch(/Enable create/);
+    expect(erroDoConvite('auth/algo-novo')).toContain('(código: auth/algo-novo)');
     expect(erroDoConvite('permission-denied')).toMatch(/regras/);
     expect(erroDoConvite('x')).toMatch(/Não foi possível/);
   });
