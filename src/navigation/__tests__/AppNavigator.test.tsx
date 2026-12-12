@@ -17,6 +17,7 @@ jest.mock('../../services/firestore', () => {
     ouvirCompras: ouvir,
     ouvirCartoes: ouvir,
     ouvirChavesPix: ouvir,
+    ouvirConvidados: ouvir,
     ouvirEssenciais: ouvir,
     ouvirLancamentos: (_mes: string, cb: (x: unknown[]) => void) => ouvir(cb),
     ouvirReceitasMes: (_mes: string, cb: (x: object) => void) => {
@@ -45,6 +46,7 @@ jest.mock('../../services/firestore', () => {
     testarConexao: jest.fn(),
   };
 });
+jest.mock('../../services/convites', () => ({ criarConvidado: jest.fn(), enviarRedefinicao: jest.fn() }));
 jest.mock('../../services/pdf', () => ({ baixarPdf: jest.fn() }));
 jest.mock('expo-updates', () => ({ isEnabled: false, updateId: null, channel: null }));
 // Os icones dependem de fontes nativas; aqui basta um componente vazio.
@@ -107,6 +109,25 @@ describe('AppNavigator', () => {
 
     fireEvent.press(screen.getByLabelText('Mostrar valores'));
     expect(screen.getAllByText(/R\$\s0,00/).length).toBeGreaterThan(0);
+  });
+
+  it('a área de convidados só aparece para o dono do app', () => {
+    const { unmount } = abrir();
+    fireEvent.press(screen.getByLabelText('Configurações'));
+    expect(screen.getByText('Segurança')).toBeTruthy();
+    expect(screen.queryByText('Convidados')).toBeNull();
+    unmount();
+
+    render(
+      <SafeAreaProvider
+        initialMetrics={{ frame: { x: 0, y: 0, width: 360, height: 640 }, insets: { top: 0, left: 0, right: 0, bottom: 0 } }}
+      >
+        <AppNavigator digitalAtiva={false} onDesativarDigital={() => {}} onSair={() => {}} admin />
+      </SafeAreaProvider>,
+    );
+    fireEvent.press(screen.getByLabelText('Configurações'));
+    expect(screen.getByText('Convidados')).toBeTruthy();
+    expect(screen.getByText('+ Convidar pessoa')).toBeTruthy();
   });
 
   it('volta do Financeiro para a tela inicial', () => {

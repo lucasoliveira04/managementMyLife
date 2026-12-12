@@ -5,6 +5,7 @@ import { StatusBar } from 'expo-status-bar';
 import { signOut } from 'firebase/auth';
 import { auth } from './src/config/firebase';
 import { useAuth } from './src/hooks/useAuth';
+import { ehAdmin } from './src/config/admin';
 import { ProvedorTema, criarEstilos, useTema } from './src/theme';
 import LoginScreen from './src/screens/LoginScreen';
 import BiometriaOfertaScreen from './src/screens/BiometriaOfertaScreen';
@@ -111,6 +112,7 @@ function Conteudo() {
         onDesativarDigital={desativarDigital}
         onSair={sair}
         email={user.email ?? undefined}
+        admin={ehAdmin(user.uid)}
       />
     );
   }

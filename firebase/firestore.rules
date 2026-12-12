@@ -1,8 +1,30 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+
+    // Dono do app: so ele convida pessoas e ve a lista de convidados.
+    function ehAdmin() {
+      return request.auth != null && request.auth.uid == 'O47P9lJTLcTEfjGpObDZ6oA58R23';
+    }
+
+    // Pessoa convidada e ainda com acesso liberado (o admin pode bloquear: ativo = false).
+    function convidadoAtivo() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/convidados/$(request.auth.uid))
+        && get(/databases/$(database)/documents/convidados/$(request.auth.uid)).data.ativo == true;
+    }
+
+    // Lista de convidados: o admin le e escreve; cada pessoa le so o proprio registro.
+    match /convidados/{uid} {
+      allow read: if ehAdmin() || (request.auth != null && request.auth.uid == uid);
+      allow write: if ehAdmin();
+    }
+
+    // Dados de cada pessoa: so o dono (admin ou convidado ativo) le e escreve o proprio caminho.
     match /users/{uid}/{document=**} {
-      allow read, write: if request.auth != null && request.auth.uid == uid;
+      allow read, write: if request.auth != null
+        && request.auth.uid == uid
+        && (ehAdmin() || convidadoAtivo());
     }
   }
 }
