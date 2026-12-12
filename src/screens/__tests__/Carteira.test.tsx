@@ -89,7 +89,8 @@ describe('CarteiraScreen', () => {
     fireEvent.press(screen.getByText('Chaves Pix'));
     expect(screen.getByText('Meu CPF')).toBeTruthy();
     expect(screen.getByText('123.456.789-09')).toBeTruthy();
-    expect(screen.getByText(/CPF · Banco X/)).toBeTruthy();
+    expect(screen.getByText('CPF')).toBeTruthy();
+    expect(screen.getByText('Banco X')).toBeTruthy();
   });
 
   it('valida e salva uma chave Pix nova', async () => {

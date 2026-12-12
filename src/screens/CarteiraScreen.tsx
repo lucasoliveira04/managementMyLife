@@ -4,11 +4,12 @@ import TelaBase from '../components/TelaBase';
 import BotaoOlho from '../components/BotaoOlho';
 import { useBRL } from '../navigation/PrivacidadeContext';
 import FormularioModal, { type CampoForm } from '../components/FormularioModal';
-import { Barra, Botao, Card, Chip, Linha } from '../components/ui';
+import { Botao, Card, Chip } from '../components/ui';
 import * as fs from '../services/firestore';
 import type { Cartao, ChavePix, CompraParcelada } from '../types';
 import { centavosParaTexto, parseBRL } from '../utils/money';
 import { mesAtual, rotuloMes } from '../utils/mes';
+import { estiloDoBanco } from '../utils/bancos';
 import { usoDoCartao } from '../utils/parcelas';
 import { TIPOS_PIX, formatarChavePix, normalizarChavePix, validarChavePix } from '../utils/pix';
 import { criarEstilos, useCores } from '../theme';
@@ -154,35 +155,56 @@ export default function CarteiraScreen() {
             ) : (
               (cartoes ?? []).map((c) => {
                 const u = usoDoCartao(c, compras, hoje);
+                const e = estiloDoBanco(c.nome);
+                const apagado = { color: e.texto, opacity: 0.8, fontSize: 13 } as const;
                 return (
-                  <Pressable key={c.id} onPress={() => abrirCartao(c)} accessibilityLabel={`Editar cartão ${c.nome}`}>
-                    <Card>
-                      <View style={s.topo}>
-                        <View style={{ flex: 1 }}>
-                          <Text style={s.nome}>{c.nome}</Text>
-                          <Text style={s.suave}>
-                            {c.diaFechamento ? `Fecha dia ${c.diaFechamento}` : 'Fechamento não informado'}
-                            {c.diaVencimento ? ` · vence dia ${c.diaVencimento}` : ''}
-                          </Text>
-                        </View>
-                        <Text style={s.valor}>{brl(u.faturaDoMes)}</Text>
+                  <Pressable
+                    key={c.id}
+                    onPress={() => abrirCartao(c)}
+                    accessibilityLabel={`Editar cartão ${c.nome}`}
+                    style={[s.cartao, { backgroundColor: e.fundo }]}
+                  >
+                    <View style={s.topo}>
+                      <View style={[s.selo, { backgroundColor: e.texto }]}>
+                        <Text style={[s.seloTxt, { color: e.fundo }]}>{e.sigla}</Text>
                       </View>
-                      <Text style={s.suave}>Parcelas de {rotuloMes(hoje)} neste cartão</Text>
-                      {c.limite > 0 ? (
-                        <Barra progresso={u.usoDoLimite} cor={u.usoDoLimite > 0.8 ? cores.ruim : cores.primaria} />
-                      ) : null}
-                      <Linha rotulo="Parcelas em aberto" valor={brl(u.comprometido)} />
-                      {u.disponivel !== null ? (
-                        <Linha
-                          rotulo="Limite disponível"
-                          valor={brl(u.disponivel)}
-                          cor={u.disponivel < 0 ? cores.ruim : cores.ok}
+                      <View style={{ flex: 1 }}>
+                        <Text style={[s.nome, { color: e.texto }]}>{c.nome}</Text>
+                        <Text style={apagado}>
+                          {c.diaFechamento ? `Fecha dia ${c.diaFechamento}` : 'Fechamento não informado'}
+                          {c.diaVencimento ? ` · vence dia ${c.diaVencimento}` : ''}
+                        </Text>
+                      </View>
+                      <View style={{ alignItems: 'flex-end' }}>
+                        <Text style={[s.valor, { color: e.texto }]}>{brl(u.faturaDoMes)}</Text>
+                        <Text style={apagado}>fatura de {rotuloMes(hoje)}</Text>
+                      </View>
+                    </View>
+                    {c.limite > 0 ? (
+                      <View style={[s.trilho, { backgroundColor: e.texto + '33' }]}>
+                        <View
+                          style={{
+                            width: `${Math.round(u.usoDoLimite * 100)}%`,
+                            height: '100%',
+                            borderRadius: 4,
+                            backgroundColor: e.detalhe,
+                          }}
                         />
-                      ) : null}
-                      <Text style={s.suave}>
-                        {u.compras} compra{u.compras === 1 ? '' : 's'} parcelada{u.compras === 1 ? '' : 's'} em aberto
-                      </Text>
-                    </Card>
+                      </View>
+                    ) : null}
+                    <View style={s.linhaCartao}>
+                      <Text style={apagado}>Parcelas em aberto</Text>
+                      <Text style={{ color: e.texto, fontWeight: '700' }}>{brl(u.comprometido)}</Text>
+                    </View>
+                    {u.disponivel !== null ? (
+                      <View style={s.linhaCartao}>
+                        <Text style={apagado}>Limite disponível</Text>
+                        <Text style={{ color: e.texto, fontWeight: '700' }}>{brl(u.disponivel)}</Text>
+                      </View>
+                    ) : null}
+                    <Text style={[apagado, { marginTop: 6 }]}>
+                      {u.compras} compra{u.compras === 1 ? '' : 's'} parcelada{u.compras === 1 ? '' : 's'} em aberto
+                    </Text>
                   </Pressable>
                 );
               })
@@ -200,10 +222,14 @@ export default function CarteiraScreen() {
                 <Card key={c.id}>
                   <Pressable onPress={() => abrirPix(c)} accessibilityLabel={`Editar chave ${c.apelido}`}>
                     <Text style={s.nome}>{c.apelido}</Text>
-                    <Text style={s.suave}>
-                      {c.tipo}
-                      {c.banco ? ` · ${c.banco}` : ''}
-                    </Text>
+                    <View style={s.pixLinha}>
+                      <Text style={s.suave}>{c.tipo}</Text>
+                      {c.banco ? (
+                        <View style={[s.bancoChip, { backgroundColor: estiloDoBanco(c.banco).fundo }]}>
+                          <Text style={[s.bancoChipTxt, { color: estiloDoBanco(c.banco).texto }]}>{c.banco}</Text>
+                        </View>
+                      ) : null}
+                    </View>
                     <Text style={s.chave} selectable>
                       {formatarChavePix(c.tipo, c.chave)}
                     </Text>
@@ -278,6 +304,14 @@ const useEstilos = criarEstilos((cores) =>
     topo: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, marginBottom: 8 },
     nome: { color: cores.texto, fontSize: 16, fontWeight: '700' },
     valor: { color: cores.texto, fontSize: 16, fontWeight: '700' },
+    cartao: { borderRadius: 18, padding: 16, marginBottom: 14 },
+    selo: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center' },
+    seloTxt: { fontSize: 14, fontWeight: '800' },
+    trilho: { height: 8, borderRadius: 4, overflow: 'hidden', marginVertical: 6 },
+    linhaCartao: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 3 },
+    pixLinha: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 2 },
+    bancoChip: { borderRadius: 10, paddingHorizontal: 8, paddingVertical: 2 },
+    bancoChipTxt: { fontSize: 11, fontWeight: '700' },
     chave: { color: cores.texto, fontSize: 15, fontWeight: '600', marginTop: 8, marginBottom: 4 },
   }),
 );
