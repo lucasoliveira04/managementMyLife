@@ -28,6 +28,12 @@ describe('textoDoConvite / erroDoConvite', () => {
     expect(t).toContain('E-mail: ana@exemplo.com');
     expect(t).toContain('Senha temporária: Abc123xyz');
   });
+  it('inclui o link do app quando informado', () => {
+    const t = textoDoConvite('Ana', 'ana@exemplo.com', 'Abc123xyz', 'https://exemplo.com/app');
+    expect(t).toContain('Baixe e instale o app (Android): https://exemplo.com/app');
+    expect(t).toContain('E-mail: ana@exemplo.com');
+    expect(textoDoConvite('Ana', 'a@b.com', 'x')).not.toContain('Baixe');
+  });
   it('traduz os erros mais comuns', () => {
     expect(erroDoConvite('auth/email-already-in-use')).toMatch(/já tem conta/);
     expect(erroDoConvite('auth/operation-not-allowed')).toMatch(/desativado/);
