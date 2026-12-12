@@ -13,7 +13,9 @@ um e-mail e uma senha criados por quem administra o projeto, e enxerga somente o
 
 ## Trocar a senha / remover alguém
 
-- **Esqueceu a senha ou trocar:** Authentication > Users > menu da conta > **Reset password** (envia o e-mail de redefinição)
+- **Esqueceu a senha:** a própria pessoa toca em **Esqueci a senha** na tela de login (com o e-mail preenchido) e recebe um
+  link por e-mail para criar uma senha nova. O texto do e-mail pode ser ajustado em Authentication > **Templates** > *Password reset*.
+- **Você redefinir por ela:** Authentication > Users > menu da conta > **Reset password** (envia o e-mail de redefinição)
   ou apague e recrie a conta.
 - **Remover o acesso:** Authentication > Users > menu da conta > **Disable account** (bloqueia o login) ou **Delete account**.
   Os dados da pessoa continuam no Firestore (`users/{uid}`) até serem apagados no console.

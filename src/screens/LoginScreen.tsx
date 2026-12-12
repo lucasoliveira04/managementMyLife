@@ -9,7 +9,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
-import { signInWithEmailAndPassword } from 'firebase/auth';
+import { sendPasswordResetEmail, signInWithEmailAndPassword } from 'firebase/auth';
 import { auth } from '../config/firebase';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { biometriaAtiva, lerCredencialComBiometria, type Credencial } from '../services/biometria';
@@ -49,6 +49,7 @@ export default function LoginScreen({ onLoginComSenha }: Props) {
   const [erro, setErro] = useState('');
   const [entrando, setEntrando] = useState(false);
   const [temDigital, setTemDigital] = useState(false);
+  const [aviso, setAviso] = useState('');
 
   const entrarComDigital = async () => {
     setErro('');
@@ -83,6 +84,30 @@ export default function LoginScreen({ onLoginComSenha }: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  /** Manda por e-mail o link para criar uma senha nova. A resposta e a mesma exista a conta ou nao. */
+  const esqueciASenha = async () => {
+    const emailDigitado = email.trim().toLowerCase();
+    setAviso('');
+    if (!emailDigitado) {
+      setErro('Digite o seu e-mail acima para receber o link de nova senha.');
+      return;
+    }
+    setEntrando(true);
+    setErro('');
+    try {
+      await sendPasswordResetEmail(auth, emailDigitado);
+      setAviso('Se esse e-mail tiver conta, enviamos um link para criar uma nova senha. Olhe também o spam.');
+    } catch (e: any) {
+      setErro(
+        e?.code === 'auth/invalid-email' || e?.code === 'auth/network-request-failed' || e?.code === 'auth/too-many-requests'
+          ? mensagemDeErro(e.code)
+          : 'Não foi possível enviar o e-mail agora. Tente novamente.',
+      );
+    } finally {
+      setEntrando(false);
+    }
+  };
+
   const entrar = async () => {
     const emailDigitado = email.trim().toLowerCase();
     const digitada = secret.trim();
@@ -116,6 +141,7 @@ export default function LoginScreen({ onLoginComSenha }: Props) {
             onChangeText={(t) => {
               setEmail(t);
               if (erro) setErro('');
+              if (aviso) setAviso('');
             }}
             placeholder="E-mail"
             placeholderTextColor={cores.placeholder}
@@ -152,6 +178,7 @@ export default function LoginScreen({ onLoginComSenha }: Props) {
         </View>
 
         {erro ? <Text style={s.erro}>{erro}</Text> : null}
+        {aviso ? <Text style={s.aviso}>{aviso}</Text> : null}
 
         <Pressable
           onPress={entrar}
@@ -167,6 +194,10 @@ export default function LoginScreen({ onLoginComSenha }: Props) {
           ) : (
             <Text style={s.botaoTexto}>Entrar</Text>
           )}
+        </Pressable>
+
+        <Pressable onPress={esqueciASenha} disabled={entrando} style={s.link} accessibilityRole="button">
+          <Text style={s.linkTexto}>Esqueci a senha</Text>
         </Pressable>
 
         {temDigital ? (
@@ -205,6 +236,7 @@ const useEstilos = criarEstilos((cores) =>
     input: { flex: 1, paddingVertical: 12, fontSize: 16, color: cores.texto },
     mostrar: { color: cores.primaria, fontWeight: '600', marginLeft: 8 },
     erro: { color: cores.ruim, marginTop: 10, fontSize: 14 },
+    aviso: { color: cores.ok, marginTop: 10, fontSize: 14, lineHeight: 20 },
     botao: {
       backgroundColor: cores.primaria,
       borderRadius: 10,

@@ -4,7 +4,9 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import LoginScreen from '../LoginScreen';
 
 const mockEntrar = jest.fn((..._a: unknown[]) => Promise.resolve());
+const mockReset = jest.fn((..._a: unknown[]) => Promise.resolve());
 jest.mock('firebase/auth', () => ({
+  sendPasswordResetEmail: (...a: unknown[]) => mockReset(...a),
   signInWithEmailAndPassword: (...a: unknown[]) => mockEntrar(...a),
 }));
 jest.mock('../../config/firebase', () => ({ auth: { nome: 'auth' } }));
@@ -15,6 +17,7 @@ jest.mock('../../services/biometria', () => ({
 
 beforeEach(async () => {
   mockEntrar.mockClear();
+  mockReset.mockClear();
   await AsyncStorage.clear();
 });
 
@@ -48,5 +51,25 @@ describe('LoginScreen', () => {
     fireEvent.changeText(screen.getByPlaceholderText('Senha'), 'errada');
     fireEvent.press(screen.getByText('Entrar'));
     expect(await screen.findByText('E-mail ou senha incorretos.')).toBeTruthy();
+  });
+
+  it('esqueci a senha: pede o e-mail e depois envia o link', async () => {
+    render(<LoginScreen />);
+    fireEvent.press(screen.getByText('Esqueci a senha'));
+    expect(await screen.findByText(/Digite o seu e-mail acima/)).toBeTruthy();
+    expect(mockReset).not.toHaveBeenCalled();
+
+    fireEvent.changeText(screen.getByPlaceholderText('E-mail'), ' Ana@Exemplo.com ');
+    fireEvent.press(screen.getByText('Esqueci a senha'));
+    await waitFor(() => expect(mockReset).toHaveBeenCalledWith({ nome: 'auth' }, 'ana@exemplo.com'));
+    expect(await screen.findByText(/Se esse e-mail tiver conta, enviamos um link/)).toBeTruthy();
+  });
+
+  it('esqueci a senha: e-mail inválido mostra erro', async () => {
+    mockReset.mockRejectedValueOnce({ code: 'auth/invalid-email' });
+    render(<LoginScreen />);
+    fireEvent.changeText(screen.getByPlaceholderText('E-mail'), 'ana');
+    fireEvent.press(screen.getByText('Esqueci a senha'));
+    expect(await screen.findByText('E-mail inválido.')).toBeTruthy();
   });
 });
