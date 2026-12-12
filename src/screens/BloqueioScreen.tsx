@@ -5,11 +5,11 @@ import { autenticar } from '../services/biometria';
 import { criarEstilos } from '../theme';
 interface Props {
   onDesbloquear: () => void;
-  onUsarSecret: () => void;
+  onUsarSenha: () => void;
 }
 
 /** App aberto com a sessao salva e digital ativa: pede a digital antes de mostrar o app. */
-export default function BloqueioScreen({ onDesbloquear, onUsarSecret }: Props) {
+export default function BloqueioScreen({ onDesbloquear, onUsarSenha }: Props) {
   const s = useEstilos();
   const [falhou, setFalhou] = useState(false);
 
@@ -31,8 +31,8 @@ export default function BloqueioScreen({ onDesbloquear, onUsarSecret }: Props) {
       <Pressable onPress={pedir} style={s.botao}>
         <Text style={s.botaoTexto}>Tentar de novo</Text>
       </Pressable>
-      <Pressable onPress={onUsarSecret} style={s.link}>
-        <Text style={s.linkTexto}>Usar a master secret</Text>
+      <Pressable onPress={onUsarSenha} style={s.link}>
+        <Text style={s.linkTexto}>Usar e-mail e senha</Text>
       </Pressable>
     </View>
   );

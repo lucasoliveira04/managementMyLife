@@ -17,7 +17,8 @@ A tela inicial é um hub com três áreas:
 
 Além disso:
 
-- **Login** com e-mail fixo + "master secret" (Firebase Auth, um único usuário) e **biometria** (digital/Face ID) para reabrir o app.
+- **Uso por convite:** várias pessoas podem usar o app, cada uma com a própria conta (e-mail e senha criados por mim no Firebase Auth) e os próprios dados. Não há cadastro aberto. Veja [`docs/usuarios.md`](docs/usuarios.md).
+- **Login** com e-mail e senha e **biometria** (digital/Face ID) para reabrir o app.
 - **Tema claro e escuro**, escolha salva no aparelho (Configurações).
 - **Atualizações sem trocar o APK** (EAS Update), com botão "Verificar atualizações".
 - Roda no **Android** (APK), na **web** (Firebase Hosting) e no Expo Go para desenvolvimento.
@@ -94,7 +95,7 @@ Fluxo de branches: trabalho em `develop`, PR para `master`.
 
 ## Segurança
 
-Dados pessoais ficam no Firestore, protegidos por regra que só permite ao dono (`request.auth.uid == uid`) ler e escrever o próprio caminho. Veja [`SECURITY.md`](SECURITY.md) para detalhes e como reportar uma vulnerabilidade.
+Cada pessoa tem a própria conta e os dados ficam separados no Firestore, protegidos por regra que só permite ao dono (`request.auth.uid == uid`) ler e escrever o próprio caminho. Veja [`SECURITY.md`](SECURITY.md) para detalhes e como reportar uma vulnerabilidade.
 
 ## Licença
 

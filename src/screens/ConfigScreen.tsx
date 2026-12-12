@@ -10,9 +10,11 @@ interface Props {
   digitalAtiva: boolean;
   onDesativarDigital: () => void;
   onSair: () => void;
+  /** E-mail da conta conectada. */
+  email?: string;
 }
 
-export default function ConfigScreen({ digitalAtiva, onDesativarDigital, onSair }: Props) {
+export default function ConfigScreen({ digitalAtiva, onDesativarDigital, onSair, email }: Props) {
   const s = useEstilos();
   const cores = useCores();
   const { escuro, definirEscuro } = useTema();
@@ -78,11 +80,12 @@ export default function ConfigScreen({ digitalAtiva, onDesativarDigital, onSair 
       </Card>
 
       <Card titulo="Segurança">
+        {email ? <Linha rotulo="Conta" valor={email} /> : null}
         <View style={s.linha}>
           <View style={{ flex: 1 }}>
             <Text style={s.rotulo}>Login por digital</Text>
             <Text style={s.ajuda}>
-              {digitalAtiva ? 'Ativado neste aparelho' : 'Desativado. Ative ao entrar com a master secret.'}
+              {digitalAtiva ? 'Ativado neste aparelho' : 'Desativado. Ative ao entrar com e-mail e senha.'}
             </Text>
           </View>
           {digitalAtiva ? (

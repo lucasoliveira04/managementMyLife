@@ -20,12 +20,13 @@ interface Props {
   digitalAtiva: boolean;
   onDesativarDigital: () => void;
   onSair: () => void;
+  email?: string;
 }
 
 // A tela inicial escolhe a área. Financeiro e Carreira têm barra de abas; as demais são telas simples.
 type Area = 'inicio' | 'financeiro' | 'afazeres' | 'carreira' | 'config';
 
-export default function AppNavigator({ digitalAtiva, onDesativarDigital, onSair }: Props) {
+export default function AppNavigator({ digitalAtiva, onDesativarDigital, onSair, email }: Props) {
   const cores = useCores();
   const [area, setArea] = useState<Area>('inicio');
   const [rota, setRota] = useState<Rota>('resumo');
@@ -36,6 +37,7 @@ export default function AppNavigator({ digitalAtiva, onDesativarDigital, onSair 
       digitalAtiva={digitalAtiva}
       onDesativarDigital={onDesativarDigital}
       onSair={onSair}
+      email={email}
     />
   );
 

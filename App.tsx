@@ -14,6 +14,7 @@ import {
   ativarBiometria,
   biometriaAtiva,
   biometriaDisponivel,
+  type Credencial,
   desativarBiometria,
 } from './src/services/biometria';
 
@@ -34,8 +35,8 @@ function Conteudo() {
   // Digital ativa => ao abrir o app com sessao salva, pede a digital antes de mostrar o app.
   const [bloqueado, setBloqueado] = useState<boolean | null>(null);
   const [digitalAtiva, setDigitalAtiva] = useState(false);
-  // Secret digitada agora no login: so existe na memoria ate a pessoa responder a oferta.
-  const [secretRecente, setSecretRecente] = useState<string | null>(null);
+  // E-mail e senha digitados agora no login: so existem na memoria ate a pessoa responder a oferta.
+  const [credencialRecente, setCredencialRecente] = useState<Credencial | null>(null);
   const [podeOferecer, setPodeOferecer] = useState(false);
 
   useEffect(() => {
@@ -45,32 +46,32 @@ function Conteudo() {
     });
   }, []);
 
-  const aoLogarComSecret = useCallback(async (secret: string) => {
+  const aoLogarComSenha = useCallback(async (credencial: Credencial) => {
     const [disponivel, ativa] = await Promise.all([biometriaDisponivel(), biometriaAtiva()]);
     if (disponivel && !ativa) {
-      setSecretRecente(secret);
+      setCredencialRecente(credencial);
       setPodeOferecer(true);
     }
   }, []);
 
   const ativarDigital = useCallback(async () => {
-    if (!secretRecente) return false;
-    const ok = await ativarBiometria(secretRecente);
+    if (!credencialRecente) return false;
+    const ok = await ativarBiometria(credencialRecente);
     if (ok) {
       setDigitalAtiva(true);
-      setSecretRecente(null);
+      setCredencialRecente(null);
       setPodeOferecer(false);
     }
     return ok;
-  }, [secretRecente]);
+  }, [credencialRecente]);
 
   const dispensarOferta = useCallback(() => {
-    setSecretRecente(null);
+    setCredencialRecente(null);
     setPodeOferecer(false);
   }, []);
 
   const sair = async () => {
-    setSecretRecente(null);
+    setCredencialRecente(null);
     setPodeOferecer(false);
     await signOut(auth);
   };
@@ -90,12 +91,12 @@ function Conteudo() {
 
   let tela: React.ReactNode;
   if (!user) {
-    tela = <LoginScreen onLoginComSecret={aoLogarComSecret} />;
+    tela = <LoginScreen onLoginComSenha={aoLogarComSenha} />;
   } else if (bloqueado) {
     tela = (
       <BloqueioScreen
         onDesbloquear={() => setBloqueado(false)}
-        onUsarSecret={async () => {
+        onUsarSenha={async () => {
           setBloqueado(false);
           await signOut(auth);
         }}
@@ -109,6 +110,7 @@ function Conteudo() {
         digitalAtiva={digitalAtiva}
         onDesativarDigital={desativarDigital}
         onSair={sair}
+        email={user.email ?? undefined}
       />
     );
   }
