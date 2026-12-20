@@ -21,7 +21,7 @@ Além disso:
 - **Login** com e-mail e senha e **biometria** (digital/Face ID) para reabrir o app.
 - **Tema claro e escuro**, escolha salva no aparelho (Configurações).
 - **Atualizações sem trocar o APK** (EAS Update), com botão "Verificar atualizações".
-- Roda no **Android** (APK), na **web** (Firebase Hosting) e no Expo Go para desenvolvimento.
+- Roda no **Android** (APK), na **web** (Vercel) e no Expo Go para desenvolvimento.
 
 ### Carreira em detalhe
 
@@ -87,7 +87,7 @@ npm test                 # Jest
 O fluxo completo está em [`docs/deploy.md`](docs/deploy.md). Resumo:
 
 - **CI**: em todo PR para `master`, roda tipos, testes e valida os builds web e mobile. Não publica nada.
-- **Deploy** (manual): publica a web no Firebase Hosting e gera o APK pelo EAS; se der certo, o **Release** cria a release no GitHub com o APK.
+- **Deploy** (manual): publica a web na Vercel e gera o APK pelo EAS; se der certo, o **Release** cria a release no GitHub com o APK.
 - **Update** (manual): publica só JavaScript e assets por OTA (segundos, sem build).
   Mudou algo **nativo** (módulo, permissão, ícone, nome)? Precisa de um **novo APK** pelo Deploy.
 
