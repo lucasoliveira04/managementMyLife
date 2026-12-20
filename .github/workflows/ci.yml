@@ -61,16 +61,6 @@ jobs:
       - name: Conferir o build
         run: test -f dist/index.html
 
-      # Confirma que a conta de servico do deploy funciona e enxerga o site, sem publicar nada.
-      - name: Validar acesso ao Firebase Hosting
-        env:
-          FIREBASE_SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_MINHAVIDA_12303 }}
-        run: |
-          printf '%s' "$FIREBASE_SA" > "$RUNNER_TEMP/firebase-sa.json"
-          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/firebase-sa.json"
-          npx firebase hosting:sites:get "$EXPO_PUBLIC_FIREBASE_PROJECT_ID" --project "$EXPO_PUBLIC_FIREBASE_PROJECT_ID"
-          rm -f "$RUNNER_TEMP/firebase-sa.json"
-
   validar-mobile:
     name: Validar deploy mobile
     if: github.event.pull_request.head.repo.full_name == github.repository

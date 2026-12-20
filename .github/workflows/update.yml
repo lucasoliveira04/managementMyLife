@@ -3,6 +3,8 @@ name: Update
 # Publica uma atualizacao OTA (EAS Update): o app instalado baixa o codigo novo ao abrir,
 # sem trocar o APK. So vale para mudancas de JavaScript/assets; mudanca nativa exige novo build
 # (workflow "Deploy"). Rode em Actions > Update > Run workflow, na branch master.
+# Cobre somente o app Android. A versao web nao usa EAS Update: ela e publicada pelo workflow
+# "Deploy" (job web, na Vercel).
 on:
   workflow_dispatch:
     inputs:

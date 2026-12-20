@@ -4,10 +4,13 @@ Fluxo (`develop` e a branch de integracao; `master` e a de producao):
 
 1. **CI** (`.github/workflows/ci.yml`): roda em todo Pull Request para `master`/`main`. Nao publica nada.
    - `qualidade`: checa tipos (`npm run typecheck`) e roda os testes (`npm test`).
-   - `validar-web`: gera o build web e confirma que a conta de servico do Firebase enxerga o site.
+   - `validar-web`: gera o build web (`expo export --platform web`) e confere que o `dist/index.html` existe.
    - `validar-mobile`: gera o bundle Android e roda `eas config` (valida `EXPO_TOKEN`, `projectId` e o perfil).
 2. **Deploy** (`.github/workflows/deploy.yml`): **somente manual** (Actions > Deploy > Run workflow, na `master`).
-   - `web`: checa tipos, gera `expo export --platform web` e publica no Firebase Hosting.
+   - `web`: checa tipos e publica na **Vercel** pela CLI (`vercel pull`, `vercel build --prod`, `vercel deploy --prebuilt --prod`).
+     O build segue o `vercel.json` e usa as variaveis `EXPO_PUBLIC_*` do ambiente Production do projeto na Vercel.
+     O auto-deploy do Git da Vercel esta desligado para a `master` (`git.deploymentEnabled` no `vercel.json`),
+     entao este job e o unico que publica em producao. PRs e a `develop` continuam gerando previews.
    - `mobile`: checa tipos e roda `eas build --platform android --profile production` (APK).
 3. **Release** (`.github/workflows/release.yml`): roda **somente se o Deploy terminar com sucesso**
    (web e mobile) e cria a release `v<versao>-build.<n>` com as notas geradas automaticamente.
@@ -30,7 +33,9 @@ seguinte. Em Configuracoes ha o botao **Verificar atualizacoes** para forcar na 
 
 | Secret | De onde vem |
 |---|---|
-| `FIREBASE_SERVICE_ACCOUNT_MINHAVIDA_12303` | JSON da conta de servico (criado por `firebase init hosting:github`) |
+| `VERCEL_TOKEN` | vercel.com > Account Settings > Tokens |
+| `VERCEL_ORG_ID` | `orgId` em `.vercel/project.json` (`npx vercel link`) ou Team Settings > General |
+| `VERCEL_PROJECT_ID` | `projectId` em `.vercel/project.json` ou Project Settings > General |
 | `EXPO_TOKEN` | expo.dev > Account settings > Access tokens |
 | `EXPO_PUBLIC_FIREBASE_API_KEY` | mesmos valores do `.env` local |
 | `EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN` | idem |
@@ -42,11 +47,13 @@ seguinte. Em Configuracoes ha o botao **Verificar atualizacoes** para forcar na 
 
 `GITHUB_TOKEN` e automatico; o workflow de release ja pede `contents: write`.
 
-### Conta de servico do Firebase
+### Web na Vercel
 
-Criada com `npx firebase init hosting:github` (responda **No** para build script e para deploy no merge,
-pois o `deploy.yml` ja faz isso). O comando tambem gera `firebase-hosting-merge.yml` e
-`firebase-hosting-pull-request.yml`; apague os dois, o `deploy.yml` substitui.
+O projeto `managementmylife` na Vercel serve `mml.lucasoliveiracampos.com`. As variaveis `EXPO_PUBLIC_*`
+da web ficam em Project Settings > Environment Variables (Production), nao nos secrets do GitHub.
+O dominio precisa estar em Firebase > Authentication > Settings > Authorized domains.
+
+O Firebase Hosting (`firebase.json`, script `deploy:web`) nao e mais publicado pelo pipeline.
 
 ## Build mobile (primeira vez)
 

@@ -1,8 +1,13 @@
 name: Deploy
 
-# CD manual: publica a versao web (Firebase Hosting) e gera o build mobile (EAS).
+# CD manual: publica a versao web (Vercel) e gera o build mobile (EAS).
 # Rode em Actions > Deploy > Run workflow (escolha a branch master).
 # O workflow "Release" so roda quando este termina com sucesso (web E mobile).
+#
+# Web: o auto-deploy do Git da Vercel esta desligado para a master (vercel.json), entao este
+# workflow e o unico que publica em producao. As variaveis EXPO_PUBLIC_* vem do proprio projeto
+# na Vercel (vercel pull). Secrets necessarios no GitHub: VERCEL_TOKEN, VERCEL_ORG_ID e
+# VERCEL_PROJECT_ID.
 on:
   workflow_dispatch:
 
@@ -15,17 +20,13 @@ env:
 
 jobs:
   web:
-    name: Deploy web (Firebase Hosting)
+    name: Deploy web (Vercel)
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     env:
-      EXPO_PUBLIC_FIREBASE_API_KEY: ${{ secrets.EXPO_PUBLIC_FIREBASE_API_KEY }}
-      EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN: ${{ secrets.EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN }}
-      EXPO_PUBLIC_FIREBASE_PROJECT_ID: ${{ secrets.EXPO_PUBLIC_FIREBASE_PROJECT_ID }}
-      EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET: ${{ secrets.EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET }}
-      EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID: ${{ secrets.EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID }}
-      EXPO_PUBLIC_FIREBASE_APP_ID: ${{ secrets.EXPO_PUBLIC_FIREBASE_APP_ID }}
-      EXPO_PUBLIC_LOGIN_EMAIL: ${{ secrets.EXPO_PUBLIC_LOGIN_EMAIL }}
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
     steps:
       - uses: actions/checkout@v4
 
@@ -39,15 +40,16 @@ jobs:
       - name: Checar tipos
         run: npx tsc --noEmit
 
-      - name: Build web
-        run: npx expo export --platform web
+      # Baixa as configuracoes e as variaveis (EXPO_PUBLIC_*) do ambiente Production da Vercel.
+      - name: Puxar configuracao da Vercel
+        run: npx vercel@latest pull --yes --environment=production --token="$VERCEL_TOKEN"
 
-      - name: Publicar no Firebase Hosting
-        uses: FirebaseExtended/action-hosting-deploy@v0
-        with:
-          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_MINHAVIDA_12303 }}
-          projectId: ${{ secrets.EXPO_PUBLIC_FIREBASE_PROJECT_ID }}
-          channelId: live
+      # Roda o buildCommand do vercel.json (expo export --platform web) e gera a saida em .vercel/output.
+      - name: Build web
+        run: npx vercel@latest build --prod --token="$VERCEL_TOKEN"
+
+      - name: Publicar na Vercel
+        run: npx vercel@latest deploy --prebuilt --prod --token="$VERCEL_TOKEN"
 
   mobile:
     name: Build mobile (EAS Android)
